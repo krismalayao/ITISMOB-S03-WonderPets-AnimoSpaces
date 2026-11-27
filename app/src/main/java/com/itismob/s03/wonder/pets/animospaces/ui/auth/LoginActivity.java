@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
@@ -80,15 +81,52 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            // Assign User Session
-            int selectedIndex = spinnerDemoAccount.getSelectedItemPosition();
-            UserRole activeRole = presetRoles[selectedIndex];
-            UserManager.getInstance().loginPreset(activeRole);
+            // Check if it's one of the preset demo accounts
+            if (email.equals("student@dlsu.edu.ph") || email.equals("csorg@dlsu.edu.ph") || email.equals("faculty@dlsu.edu.ph") || email.equals("admin@dlsu.edu.ph")) {
+                int selectedIndex = spinnerDemoAccount.getSelectedItemPosition();
+                UserRole activeRole = presetRoles[selectedIndex];
+                UserManager.getInstance().loginPreset(activeRole);
+                Toast.makeText(this, "Welcome back! Logged in as " + activeRole.getDisplayName() + ".", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                startActivity(intent);
+                finish();
+                return;
+            }
 
-            Toast.makeText(this, "Welcome back! Logged in as " + activeRole.getDisplayName() + ".", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-            startActivity(intent);
-            finish();
+            // Query Firestore "users" collection
+            FirebaseFirestore.getInstance().collection("users")
+                    .document(email)
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            String dbPassword = documentSnapshot.getString("password");
+                            if (dbPassword != null && dbPassword.equals(password)) {
+                                String firstName = documentSnapshot.getString("firstName");
+                                String lastName = documentSnapshot.getString("lastName");
+                                String idNumber = documentSnapshot.getString("idNumber");
+                                String roleStr = documentSnapshot.getString("role");
+                                UserRole role = UserRole.REGULAR_STUDENT;
+                                try {
+                                    if (roleStr != null) {
+                                        role = UserRole.valueOf(roleStr);
+                                    }
+                                } catch (Exception ignored) {}
+
+                                UserManager.getInstance().setSession(firstName, lastName, idNumber, email, role);
+                                Toast.makeText(this, "Login successful! Welcome back, " + firstName + " (" + role.getDisplayName() + ")", Toast.LENGTH_SHORT).show();
+                                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                                startActivity(intent);
+                                finish();
+                            } else {
+                                Toast.makeText(this, "Incorrect password.", Toast.LENGTH_SHORT).show();
+                            }
+                        } else {
+                            Toast.makeText(this, "Account not found in Firestore. Please register first.", Toast.LENGTH_LONG).show();
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Login error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
         });
 
         if (tvGotoSignup != null) {

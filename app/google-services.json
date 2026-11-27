@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "628835621833",
+    "project_id": "animo-spaces",
+    "storage_bucket": "animo-spaces.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:628835621833:android:7f8fb6a7b0ea849ea46618",
+        "android_client_info": {
+          "package_name": "com.itismob.s03.wonder.pets.animospaces"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDV8wnKmysfeINs_g3P64u63kVWZmHSyuQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

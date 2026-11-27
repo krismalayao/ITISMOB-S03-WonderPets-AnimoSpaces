@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -24,6 +25,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.itismob.s03.wonder.pets.animospaces.data.CampusRepository;
 import com.itismob.s03.wonder.pets.animospaces.data.ReservationRepository;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
@@ -41,7 +43,9 @@ import com.itismob.s03.wonder.pets.animospaces.util.BottomNavHelper;
 import com.mapbox.maps.MapView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
