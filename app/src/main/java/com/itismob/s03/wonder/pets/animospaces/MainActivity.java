@@ -33,12 +33,14 @@ import com.itismob.s03.wonder.pets.animospaces.map.MapboxManager;
 import com.itismob.s03.wonder.pets.animospaces.model.Building;
 import com.itismob.s03.wonder.pets.animospaces.model.Campus;
 import com.itismob.s03.wonder.pets.animospaces.model.Room;
+import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.ui.admin.AdminActivity;
 import com.itismob.s03.wonder.pets.animospaces.ui.adapter.BuildingAdapter;
 import com.itismob.s03.wonder.pets.animospaces.ui.adapter.BuildingSearchAdapter;
 import com.itismob.s03.wonder.pets.animospaces.ui.adapter.FloorAdapter;
 import com.itismob.s03.wonder.pets.animospaces.ui.adapter.RoomAdapter;
+import com.itismob.s03.wonder.pets.animospaces.ui.adapter.ScheduleSlotAdapter;
 import com.itismob.s03.wonder.pets.animospaces.util.BottomNavHelper;
 import com.mapbox.maps.MapView;
 
@@ -92,6 +94,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         campusRepository = CampusRepository.getInstance();
+        campusRepository.setDataLoadedListener(this::updateBuildingsForCampus);
         reservationRepository = ReservationRepository.getInstance();
         reservationRepository.initNotificationHelper(this);
 
@@ -171,7 +174,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateBuildingsForCampus() {
         List<Building> buildings = campusRepository.getAllBuildings();
-        buildingAdapter.setBuildings(buildings);
+        if (buildingAdapter != null) {
+            buildingAdapter.setBuildings(buildings);
+        }
         if (mapboxManager != null) {
             mapboxManager.displayBuildingMarkers(buildings);
         }
@@ -353,16 +358,8 @@ public class MainActivity extends AppCompatActivity {
 
         // Room adapter
         RoomAdapter roomAdapter = new RoomAdapter(room -> {
-            if (!UserManager.getInstance().canReserve()) {
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Reservation Restricted")
-                        .setMessage("Under DLSU Role-Based Access Control (RBAC) policy, Regular Students may only VIEW venue availability. Room reservation requests are reserved for Faculty and Student Organizations.")
-                        .setPositiveButton("Got it", null)
-                        .show();
-            } else {
-                dialog.dismiss();
-                showReservationFormDialog(room);
-            }
+            dialog.dismiss();
+            showRoomScheduleDialog(building, bsFloorAdapter.getSelectedFloor(), room);
         });
         rvRooms.setLayoutManager(new LinearLayoutManager(this));
         rvRooms.setAdapter(roomAdapter);
@@ -391,6 +388,9 @@ public class MainActivity extends AppCompatActivity {
                 filtered.add(r);
             }
         }
+
+        // Sort sequentially by room code
+        filtered.sort((r1, r2) -> r1.getRoomCode().compareToIgnoreCase(r2.getRoomCode()));
 
         RoomAdapter adapter = (RoomAdapter) rvRooms.getAdapter();
         if (adapter != null) {
@@ -454,6 +454,60 @@ public class MainActivity extends AppCompatActivity {
 
             Toast.makeText(this, "Reservation request submitted for " + room.getRoomCode() + "! Awaiting Admin approval.", Toast.LENGTH_LONG).show();
         });
+
+        dialog.show();
+    }
+
+    private void showRoomScheduleDialog(Building building, int floorLevel, Room room) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.layout_room_schedule_dialog, null);
+        dialog.setContentView(dialogView);
+
+        TextView tvTitle = dialogView.findViewById(R.id.tv_dialog_room_title);
+        TextView tvSubtitle = dialogView.findViewById(R.id.tv_dialog_building_subtitle);
+        RecyclerView rvSlots = dialogView.findViewById(R.id.rv_schedule_slots);
+        MaterialButton btnClose = dialogView.findViewById(R.id.btn_schedule_close);
+        MaterialButton btnReserve = dialogView.findViewById(R.id.btn_schedule_reserve);
+
+        tvTitle.setText("Room " + room.getRoomCode() + " (" + room.getRoomType() + ")");
+        tvSubtitle.setText(room.getBuildingName());
+
+        rvSlots.setLayoutManager(new LinearLayoutManager(this));
+        ScheduleSlotAdapter slotAdapter = new ScheduleSlotAdapter();
+        rvSlots.setAdapter(slotAdapter);
+        slotAdapter.setSlots(room.getScheduleSlots());
+
+        ChipGroup chipGroupDay = dialogView.findViewById(R.id.chip_group_day_filter);
+        chipGroupDay.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                slotAdapter.filterByDay("All");
+                return;
+            }
+            int checkedId = checkedIds.get(0);
+            if (checkedId == R.id.chip_day_monday) slotAdapter.filterByDay("Monday");
+            else if (checkedId == R.id.chip_day_tuesday) slotAdapter.filterByDay("Tuesday");
+            else if (checkedId == R.id.chip_day_wednesday) slotAdapter.filterByDay("Wednesday");
+            else if (checkedId == R.id.chip_day_thursday) slotAdapter.filterByDay("Thursday");
+            else if (checkedId == R.id.chip_day_friday) slotAdapter.filterByDay("Friday");
+            else if (checkedId == R.id.chip_day_saturday) slotAdapter.filterByDay("Saturday");
+            else slotAdapter.filterByDay("All");
+        });
+
+        btnClose.setOnClickListener(v -> {
+            dialog.dismiss();
+            showBuildingDetailsBottomSheet(building, floorLevel);
+        });
+
+        boolean canReserve = UserManager.getInstance().canReserve();
+        if (canReserve) {
+            btnReserve.setVisibility(View.VISIBLE);
+            btnReserve.setOnClickListener(v -> {
+                dialog.dismiss();
+                showReservationFormDialog(room);
+            });
+        } else {
+            btnReserve.setVisibility(View.GONE);
+        }
 
         dialog.show();
     }

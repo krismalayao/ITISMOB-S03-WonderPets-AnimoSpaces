@@ -63,6 +63,10 @@ public class Building {
         return availableFloors;
     }
 
+    public void setAvailableFloors(List<Integer> availableFloors) {
+        this.availableFloors = availableFloors;
+    }
+
     public String getDescription() {
         return description;
     }

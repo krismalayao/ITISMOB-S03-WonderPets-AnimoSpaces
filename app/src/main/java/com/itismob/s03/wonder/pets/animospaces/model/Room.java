@@ -1,5 +1,6 @@
 package com.itismob.s03.wonder.pets.animospaces.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Room {
@@ -13,9 +14,15 @@ public class Room {
     private boolean isAvailable;
     private final String scheduleSummary;
     private final List<String> amenities;
+    private final List<ScheduleSlot> scheduleSlots;
 
     public Room(String id, String buildingId, String buildingName, String roomCode, int floorLevel,
                 int capacity, String roomType, boolean isAvailable, String scheduleSummary, List<String> amenities) {
+        this(id, buildingId, buildingName, roomCode, floorLevel, capacity, roomType, isAvailable, scheduleSummary, amenities, new ArrayList<>());
+    }
+
+    public Room(String id, String buildingId, String buildingName, String roomCode, int floorLevel,
+                int capacity, String roomType, boolean isAvailable, String scheduleSummary, List<String> amenities, List<ScheduleSlot> scheduleSlots) {
         this.id = id;
         this.buildingId = buildingId;
         this.buildingName = buildingName;
@@ -26,6 +33,7 @@ public class Room {
         this.isAvailable = isAvailable;
         this.scheduleSummary = scheduleSummary;
         this.amenities = amenities;
+        this.scheduleSlots = scheduleSlots != null ? scheduleSlots : new ArrayList<>();
     }
 
     public String getId() {
@@ -70,5 +78,9 @@ public class Room {
 
     public List<String> getAmenities() {
         return amenities;
+    }
+
+    public List<ScheduleSlot> getScheduleSlots() {
+        return scheduleSlots;
     }
 }

@@ -1,12 +1,22 @@
 package com.itismob.s03.wonder.pets.animospaces.data;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.itismob.s03.wonder.pets.animospaces.model.Building;
 import com.itismob.s03.wonder.pets.animospaces.model.Campus;
 import com.itismob.s03.wonder.pets.animospaces.model.Room;
+import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CampusRepository {
 
@@ -14,8 +24,21 @@ public class CampusRepository {
     private final List<Building> buildings = new ArrayList<>();
     private final List<Room> rooms = new ArrayList<>();
 
+    public interface OnDataLoadedListener {
+        void onDataLoaded();
+    }
+    private OnDataLoadedListener dataLoadedListener;
+
+    public void setDataLoadedListener(OnDataLoadedListener listener) {
+        this.dataLoadedListener = listener;
+        if (!rooms.isEmpty() && !rooms.get(0).getScheduleSummary().contains("Loading")) {
+            listener.onDataLoaded();
+        }
+    }
+
     private CampusRepository() {
         initData();
+        fetchRoomsFromFirestore();
     }
 
     public static synchronized CampusRepository getInstance() {
@@ -36,7 +59,6 @@ public class CampusRepository {
     private void initData() {
         // --- DLSU MANILA BUILDINGS WITH PRECISE FOOTPRINT COORDINATES ---
 
-        // 1. St. La Salle Hall (LS): 3 floors (North Taft Ave flagship)
         Building laSalle = new Building(
                 "bld_lasalle", "St. La Salle Hall", "LS", Campus.DLSU_MANILA,
                 14.5658, 120.9930,
@@ -45,7 +67,6 @@ public class CampusRepository {
                 "Administrative / Academic"
         );
 
-        // 2. St. Joseph Hall (SJ): 3 floors (East quadrangle)
         Building stJoseph = new Building(
                 "bld_sj", "St. Joseph Hall", "SJ", Campus.DLSU_MANILA,
                 14.5652, 120.9934,
@@ -54,7 +75,6 @@ public class CampusRepository {
                 "Academic / Lab"
         );
 
-        // 3. Henry Sy Sr. Hall (HENRY_SY): 15 floors (Central Learning Commons / Library)
         Building henrySy = new Building(
                 "bld_henrysy", "Henry Sy Sr. Hall", "HENRY_SY", Campus.DLSU_MANILA,
                 14.5649, 120.9932,
@@ -63,7 +83,6 @@ public class CampusRepository {
                 "Library / Academic"
         );
 
-        // 4. Yuchengco Hall (YUCHENGCO): 9 floors (Fronting Freedom Park)
         Building yuchengco = new Building(
                 "bld_yuchengco", "Yuchengco Hall", "YUCHENGCO", Campus.DLSU_MANILA,
                 14.5644, 120.9938,
@@ -72,7 +91,6 @@ public class CampusRepository {
                 "Auditorium / Academic"
         );
 
-        // 5. Miguel Hall (MIGUEL): 4 floors (South of Yuchengco)
         Building miguel = new Building(
                 "bld_miguel", "Miguel Hall", "MIGUEL", Campus.DLSU_MANILA,
                 14.5640, 120.9937,
@@ -81,7 +99,6 @@ public class CampusRepository {
                 "Academic"
         );
 
-        // 6. Velasco Hall (VELASCO): 5 floors (Engineering labs)
         Building velasco = new Building(
                 "bld_velasco", "Velasco Hall", "VELASCO", Campus.DLSU_MANILA,
                 14.5636, 120.9934,
@@ -90,7 +107,6 @@ public class CampusRepository {
                 "Engineering Lab"
         );
 
-        // 7. Gokongwei Hall (GOKONGWEI): 4 floors (CCS building)
         Building gokongwei = new Building(
                 "bld_gokongwei", "Gokongwei Hall", "GOKONGWEI", Campus.DLSU_MANILA,
                 14.5643, 120.9926,
@@ -99,7 +115,6 @@ public class CampusRepository {
                 "Laboratory / Academic"
         );
 
-        // 8. Mutien Marie Hall (MUTIEN_MARIE): 12 floors (South-west facility)
         Building mutienMarie = new Building(
                 "bld_mutien", "Mutien Marie Hall", "MUTIEN_MARIE", Campus.DLSU_MANILA,
                 14.5637, 120.9927,
@@ -108,7 +123,6 @@ public class CampusRepository {
                 "Academic"
         );
 
-        // 9. Andrew Gonzalez Hall (ANDREW): 20 floors (Estrada corner)
         Building andrew = new Building(
                 "bld_andrew", "Andrew Gonzalez Hall", "ANDREW", Campus.DLSU_MANILA,
                 14.5639, 120.9930,
@@ -117,7 +131,6 @@ public class CampusRepository {
                 "Academic"
         );
 
-        // 10. Enrique M. Razon Sports Complex (RAZON): 10 floors (Sports complex)
         Building razon = new Building(
                 "bld_razon", "Enrique M. Razon Sports Complex", "RAZON", Campus.DLSU_MANILA,
                 14.5633, 120.9931,
@@ -130,49 +143,168 @@ public class CampusRepository {
                 laSalle, stJoseph, henrySy, yuchengco, miguel, velasco, gokongwei, mutienMarie, andrew, razon
         ));
 
-        // --- SAMPLE ROOMS ---
+        // Initial fallback rooms
         List<String> standardAmenities = Arrays.asList("Projector", "Aircon", "Whiteboard", "High-speed Wi-Fi");
-        List<String> labAmenities = Arrays.asList("Desktop PCs", "Aircon", "Whiteboard", "Dual Monitors", "LAN");
-        List<String> hallAmenities = Arrays.asList("Sound System", "Stage Lighting", "Projector", "Podium", "Aircon");
+        rooms.add(new Room("r_a801", "bld_andrew", "Andrew Gonzalez Hall", "A0801", 8, 45, "Classroom", true, "Available - Loading from Firestore...", standardAmenities));
+    }
 
-        // Andrew Rooms (20 Floors)
-        rooms.add(new Room("r_a801", "bld_andrew", "Andrew Gonzalez Hall", "A0801", 8, 45, "Classroom", true, "Available - Free until 4:00 PM", standardAmenities));
-        rooms.add(new Room("r_a802", "bld_andrew", "Andrew Gonzalez Hall", "A0802", 8, 45, "Classroom", false, "Reserved: CSORG General Assembly", standardAmenities));
-        rooms.add(new Room("r_a901", "bld_andrew", "Andrew Gonzalez Hall", "A0901", 9, 50, "Classroom", true, "Available", standardAmenities));
-        rooms.add(new Room("r_a2001", "bld_andrew", "Andrew Gonzalez Hall", "A2001", 20, 60, "Multipurpose Hall", true, "Available High Floor Suite", hallAmenities));
+    private void fetchRoomsFromFirestore() {
+        FirebaseFirestore.getInstance().collection("venue_status")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (queryDocumentSnapshots != null && !queryDocumentSnapshots.isEmpty()) {
+                        new Thread(() -> {
+                            Map<String, Room> roomMap = new HashMap<>();
+                            int index = 0;
+                            for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                                String bNameRaw = doc.getString("Building");
+                                String roomCode = doc.getString("Room");
+                                Object availObj = doc.get("Available");
+                                boolean isAvailable = true;
+                                if (availObj instanceof Boolean) {
+                                    isAvailable = (Boolean) availObj;
+                                } else if (availObj instanceof String) {
+                                    String availStr = ((String) availObj).trim();
+                                    isAvailable = availStr.equalsIgnoreCase("TRUE") || availStr.equalsIgnoreCase("YES") || availStr.equalsIgnoreCase("1");
+                                }
 
-        // Henry Sy Rooms (15 Floors)
-        rooms.add(new Room("r_h401", "bld_henrysy", "Henry Sy Sr. Hall", "H401", 4, 60, "Learning Commons", true, "Available Open Study Area", Arrays.asList("Power Outlets", "Aircon", "Ergonomic Chairs")));
-        rooms.add(new Room("r_h501", "bld_henrysy", "Henry Sy Sr. Hall", "H501", 5, 20, "Discussion Room", false, "Reserved: Thesis Group 4 (2:00 PM - 4:00 PM)", Arrays.asList("Display Screen", "Whiteboard", "Aircon")));
-        rooms.add(new Room("r_h1501", "bld_henrysy", "Henry Sy Sr. Hall", "H1501", 15, 30, "Executive Conference Room", true, "Available", hallAmenities));
+                                String courseCode = doc.getString("Course Code");
+                                String section = doc.getString("Section");
+                                String day = doc.getString("Day");
+                                String schedule = doc.getString("Schedule");
 
-        // Gokongwei Rooms (4 Floors)
-        rooms.add(new Room("r_g301", "bld_gokongwei", "Gokongwei Hall", "G301", 3, 35, "Computer Lab", false, "Reserved: Software Engineering Lab", labAmenities));
-        rooms.add(new Room("r_g302", "bld_gokongwei", "Gokongwei Hall", "G302", 3, 35, "Computer Lab", true, "Available - Free until 5:00 PM", labAmenities));
-        rooms.add(new Room("r_g401", "bld_gokongwei", "Gokongwei Hall", "G401", 4, 30, "Discussion Room", true, "Available", standardAmenities));
+                                if (bNameRaw == null) bNameRaw = "Andrew Gonzalez Hall";
+                                if (roomCode == null) roomCode = "A101";
 
-        // St. La Salle Hall Rooms (3 Floors)
-        rooms.add(new Room("r_ls101", "bld_lasalle", "St. La Salle Hall", "LS101", 1, 40, "Lecture Room", true, "Available", standardAmenities));
-        rooms.add(new Room("r_ls201", "bld_lasalle", "St. La Salle Hall", "LS201", 2, 35, "Conference Suite", false, "Reserved: Faculty Meeting", standardAmenities));
+                                BuildingInfo bInfo = mapBuilding(bNameRaw);
+                                int floor = parseFloorLevel(roomCode);
+                                String roomKey = bInfo.id + "_" + roomCode.trim().toUpperCase();
 
-        // St. Joseph Hall Rooms (3 Floors)
-        rooms.add(new Room("r_sj101", "bld_sj", "St. Joseph Hall", "SJ101", 1, 40, "Psychology Lab", true, "Available", labAmenities));
-        rooms.add(new Room("r_sj201", "bld_sj", "St. Joseph Hall", "SJ201", 2, 45, "Classroom", true, "Available", standardAmenities));
+                                ScheduleSlot slot = new ScheduleSlot(day, schedule, courseCode, section, isAvailable);
 
-        // Yuchengco Rooms (9 Floors)
-        rooms.add(new Room("r_y501", "bld_yuchengco", "Yuchengco Hall", "Y501", 5, 500, "Auditorium", false, "Reserved: General Assembly", hallAmenities));
-        rooms.add(new Room("r_y401", "bld_yuchengco", "Yuchengco Hall", "Y401", 4, 45, "Classroom", true, "Available", standardAmenities));
+                                Room existing = roomMap.get(roomKey);
+                                if (existing == null) {
+                                    List<String> amenities = Arrays.asList("Projector", "Aircon", "Whiteboard", "Wi-Fi");
+                                    List<ScheduleSlot> slots = new ArrayList<>();
+                                    slots.add(slot);
 
-        // Velasco Rooms (5 Floors)
-        rooms.add(new Room("r_v201", "bld_velasco", "Velasco Hall", "V201", 2, 40, "Engineering Lab", true, "Available", Arrays.asList("Oscilloscopes", "Projector", "Aircon")));
-        rooms.add(new Room("r_v301", "bld_velasco", "Velasco Hall", "V301", 3, 45, "Classroom", false, "Reserved: Fluid Mechanics Lecture", standardAmenities));
+                                    String scheduleSummary;
+                                    if (courseCode == null || courseCode.trim().equalsIgnoreCase("NONE") || courseCode.trim().isEmpty()) {
+                                        scheduleSummary = "Available" + (day != null && !day.trim().equalsIgnoreCase("NONE") && !day.trim().isEmpty() ? " on " + day.trim() : "") + (schedule != null && !schedule.trim().equalsIgnoreCase("NONE") && !schedule.trim().isEmpty() ? " @ " + schedule.trim() : "");
+                                    } else {
+                                        scheduleSummary = courseCode.trim() 
+                                                + (section != null && !section.trim().equalsIgnoreCase("NONE") && !section.trim().isEmpty() ? " (" + section.trim() + ")" : "") 
+                                                + (day != null && !day.trim().equalsIgnoreCase("NONE") && !day.trim().isEmpty() ? " on " + day.trim() : "") 
+                                                + (schedule != null && !schedule.trim().equalsIgnoreCase("NONE") && !schedule.trim().isEmpty() ? " @ " + schedule.trim() : "");
+                                    }
 
-        // Mutien Marie Rooms (12 Floors)
-        rooms.add(new Room("r_m101", "bld_mutien", "Mutien Marie Hall", "M0101", 1, 50, "Interactive Classroom", true, "Available", standardAmenities));
-        rooms.add(new Room("r_m601", "bld_mutien", "Mutien Marie Hall", "M0601", 6, 45, "Classroom", true, "Available", standardAmenities));
+                                    Room room = new Room(
+                                            "r_fs_" + (++index),
+                                            bInfo.id,
+                                            bInfo.name,
+                                            roomCode.trim(),
+                                            floor,
+                                            40,
+                                            "Classroom",
+                                            isAvailable,
+                                            scheduleSummary,
+                                            amenities,
+                                            slots
+                                    );
+                                    roomMap.put(roomKey, room);
+                                } else {
+                                    existing.getScheduleSlots().add(slot);
+                                    if (isAvailable) {
+                                        existing.setAvailable(true);
+                                    }
+                                }
+                            }
 
-        // Razon Rooms (10 Floors)
-        rooms.add(new Room("r_razon901", "bld_razon", "Razon Sports Complex", "R0901", 9, 200, "Basketball Court", false, "Reserved: Varsity Practice", hallAmenities));
+                            List<Room> firestoreRooms = new ArrayList<>(roomMap.values());
+                            if (!firestoreRooms.isEmpty()) {
+                                for (Building b : buildings) {
+                                    List<Integer> floorsForBuilding = new ArrayList<>();
+                                    for (Room r : firestoreRooms) {
+                                        if (r.getBuildingId().equalsIgnoreCase(b.getId())) {
+                                            if (!floorsForBuilding.contains(r.getFloorLevel())) {
+                                                floorsForBuilding.add(r.getFloorLevel());
+                                            }
+                                        }
+                                    }
+                                    Collections.sort(floorsForBuilding);
+                                    if (!floorsForBuilding.isEmpty()) {
+                                        b.setAvailableFloors(floorsForBuilding);
+                                    }
+                                }
+
+                                new Handler(Looper.getMainLooper()).post(() -> {
+                                    rooms.clear();
+                                    rooms.addAll(firestoreRooms);
+                                    Log.d("CampusRepository", "Loaded " + firestoreRooms.size() + " unique rooms and updated building floors from Firestore.");
+                                    if (dataLoadedListener != null) {
+                                        dataLoadedListener.onDataLoaded();
+                                    }
+                                });
+                            }
+                        }).start();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.w("CampusRepository", "Failed to fetch venue_status from Firestore", e);
+                });
+    }
+
+    private static class BuildingInfo {
+        String id;
+        String name;
+        BuildingInfo(String id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
+
+    private BuildingInfo mapBuilding(String rawName) {
+        if (rawName == null) return new BuildingInfo("bld_andrew", "Andrew Gonzalez Hall");
+        String upper = rawName.toUpperCase().trim();
+        if (upper.contains("ANDREW")) {
+            return new BuildingInfo("bld_andrew", "Andrew Gonzalez Hall");
+        } else if (upper.contains("JOSEPH")) {
+            return new BuildingInfo("bld_sj", "St. Joseph Hall");
+        } else if (upper.contains("HENRY")) {
+            return new BuildingInfo("bld_henrysy", "Henry Sy Sr. Hall");
+        } else if (upper.contains("YUCHENCCO")) {
+            return new BuildingInfo("bld_yuchengco", "Yuchengco Hall");
+        } else if (upper.contains("MIGUEL")) {
+            return new BuildingInfo("bld_miguel", "Miguel Hall");
+        } else if (upper.contains("VELASCO")) {
+            return new BuildingInfo("bld_velasco", "Velasco Hall");
+        } else if (upper.contains("GOKONGWEI")) {
+            return new BuildingInfo("bld_gokongwei", "Gokongwei Hall");
+        } else if (upper.contains("MUTIEN")) {
+            return new BuildingInfo("bld_mutien", "Mutien Marie Hall");
+        } else if (upper.contains("LASALLE") || upper.contains("LA SALLE")) {
+            return new BuildingInfo("bld_lasalle", "St. La Salle Hall");
+        } else if (upper.contains("RAZON")) {
+            return new BuildingInfo("bld_razon", "Enrique M. Razon Sports Complex");
+        }
+        return new BuildingInfo("bld_andrew", rawName);
+    }
+
+    private int parseFloorLevel(String roomCode) {
+        if (roomCode == null || roomCode.isEmpty()) return 1;
+        String digits = roomCode.replaceAll("\\D+", "");
+        if (digits.length() >= 3) {
+            try {
+                if (digits.length() == 4) {
+                    return Integer.parseInt(digits.substring(0, 2));
+                } else {
+                    return Integer.parseInt(digits.substring(0, 1));
+                }
+            } catch (NumberFormatException e) {
+                return 1;
+            }
+        }
+        return 1;
     }
 
     public List<Building> getAllBuildings() {
@@ -228,7 +360,6 @@ public class CampusRepository {
 
         List<Building> result = new ArrayList<>();
         for (Building b : buildings) {
-            // Category check
             boolean matchesCategory = true;
             if (!cat.equalsIgnoreCase("All") && !cat.isEmpty()) {
                 String buildingCat = b.getCategory().toLowerCase();
@@ -248,16 +379,15 @@ public class CampusRepository {
                 continue;
             }
 
-            // Text Query matching against Building fields
             boolean matchesText = b.getName().toLowerCase().contains(q) ||
                     b.getCode().toLowerCase().contains(q) ||
                     b.getCategory().toLowerCase().contains(q) ||
                     b.getDescription().toLowerCase().contains(q);
 
-            // Check if any room inside this building matches query
             if (!matchesText) {
                 for (Room r : getRoomsForBuilding(b.getId())) {
                     if (r.getRoomCode().toLowerCase().contains(q) ||
+                        r.getRoomCode().toLowerCase().contains(q) ||
                         r.getRoomType().toLowerCase().contains(q) ||
                         r.getScheduleSummary().toLowerCase().contains(q)) {
                         matchesText = true;
