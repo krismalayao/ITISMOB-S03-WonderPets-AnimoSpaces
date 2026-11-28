@@ -162,6 +162,16 @@ public class ReservationRepository {
         }
     }
 
+    public void markNotificationAsRead(String notificationId) {
+        if (notificationId == null) return;
+        for (NotificationItem n : notifications) {
+            if (n.getId().equalsIgnoreCase(notificationId)) {
+                n.setRead(true);
+                break;
+            }
+        }
+    }
+
     public Reservation submitReservation(Room room, String requestedBy, UserRole role, String eventTitle, String eventPurpose, String dateString, String timeSlot, int attendees) {
         String resId = "res_" + (System.currentTimeMillis() % 10000);
         Reservation newRes = new Reservation(

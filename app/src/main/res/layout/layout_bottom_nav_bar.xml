@@ -7,7 +7,9 @@
     app:cardBackgroundColor="#FFFFFF"
     app:cardElevation="10dp"
     app:strokeWidth="1dp"
-    app:strokeColor="#E5E7EB">
+    app:strokeColor="#E5E7EB"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,7 +17,9 @@
         android:orientation="horizontal"
         android:gravity="center"
         android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="8dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <!-- Nav Item 0: Home -->
         <LinearLayout
@@ -34,7 +38,7 @@
                 android:id="@+id/iv_nav_home"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:src="@android:drawable/ic_menu_today"
+                android:src="@drawable/ic_nav_home"
                 app:tint="#6B7280"
                 android:contentDescription="Home" />
 
@@ -66,7 +70,7 @@
                 android:id="@+id/iv_nav_reserve"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:src="@android:drawable/ic_dialog_map"
+                android:src="@drawable/ic_nav_map"
                 app:tint="#6B7280"
                 android:contentDescription="Map" />
 
@@ -92,39 +96,45 @@
             android:clickable="true"
             android:focusable="true"
             android:paddingStart="4dp"
-            android:paddingEnd="4dp">
+            android:paddingEnd="4dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-            <RelativeLayout
+            <FrameLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingTop="2dp"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp">
 
                 <ImageView
                     android:id="@+id/iv_nav_notifications"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:src="@android:drawable/ic_popup_reminder"
+                    android:src="@drawable/ic_nav_notifications"
                     app:tint="#6B7280"
                     android:contentDescription="Notifications" />
 
-                <!-- Unread Badge Counter (Circular) -->
+                <!-- Unread Badge Counter (Circular, fully visible) -->
                 <TextView
                     android:id="@+id/tv_nav_notif_badge"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_alignTop="@id/iv_nav_notifications"
-                    android:layout_alignEnd="@id/iv_nav_notifications"
-                    android:layout_marginTop="-5dp"
-                    android:layout_marginEnd="-7dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="-4dp"
+                    android:layout_marginEnd="-4dp"
                     android:background="@drawable/bg_notif_badge_circle"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="1"
                     android:textColor="#FFFFFF"
-                    android:textSize="10sp"
+                    android:textSize="9sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
-            </RelativeLayout>
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tv_nav_notifications"
@@ -154,7 +164,7 @@
                 android:id="@+id/iv_nav_profile"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:src="@android:drawable/ic_menu_myplaces"
+                android:src="@drawable/ic_nav_profile"
                 app:tint="#6B7280"
                 android:contentDescription="Profile" />
 

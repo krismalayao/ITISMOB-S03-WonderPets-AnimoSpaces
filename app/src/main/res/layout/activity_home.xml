@@ -19,20 +19,18 @@
         android:paddingBottom="20dp">
 
         <!-- User Info Row -->
-
-        <!-- Quick Actions Title & Card (Outside white box, in green header) -->
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:layout_marginBottom="16dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_home_avatar"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:layout_alignParentStart="true"
-                android:layout_centerVertical="true"
-                android:layout_marginEnd="14dp"
+                android:layout_marginEnd="12dp"
                 app:cardBackgroundColor="#E5E7EB"
                 app:cardCornerRadius="26dp"
                 app:cardElevation="0dp"
@@ -51,34 +49,33 @@
 
             <TextView
                 android:id="@+id/tv_greeting"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_toEndOf="@id/card_home_avatar"
+                android:layout_weight="1"
                 android:fontFamily="sans-serif-medium"
                 android:text="Hey there,\nFirst Name!"
                 android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginEnd="8dp" />
 
             <TextView
                 android:id="@+id/tv_role_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
                 android:background="@drawable/bg_badge_pill"
                 android:fontFamily="sans-serif-medium"
-                android:paddingStart="16dp"
+                android:paddingStart="12dp"
                 android:paddingTop="6dp"
-                android:paddingEnd="16dp"
+                android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
                 android:text="Student"
                 android:textColor="#005A36"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:layout_gravity="center_vertical" />
 
-        </RelativeLayout>
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -125,8 +122,7 @@
                     <ImageView
                         android:layout_width="26dp"
                         android:layout_height="26dp"
-                        android:src="@android:drawable/ic_menu_myplaces"
-                        app:tint="#005A36"
+                        android:src="@drawable/ic_qa_edit_profile"
                         android:contentDescription="Edit Profile" />
 
                     <TextView
@@ -160,8 +156,7 @@
                     <ImageView
                         android:layout_width="26dp"
                         android:layout_height="26dp"
-                        android:src="@android:drawable/ic_menu_agenda"
-                        app:tint="#005A36"
+                        android:src="@drawable/ic_qa_my_bookings"
                         android:contentDescription="My Reservations" />
 
                     <TextView
@@ -193,8 +188,7 @@
                     <ImageView
                         android:layout_width="26dp"
                         android:layout_height="26dp"
-                        android:src="@android:drawable/ic_dialog_map"
-                        app:tint="#005A36"
+                        android:src="@drawable/ic_qa_view_map"
                         android:contentDescription="View Map" />
 
                     <TextView
@@ -227,8 +221,7 @@
                     <ImageView
                         android:layout_width="26dp"
                         android:layout_height="26dp"
-                        android:src="@android:drawable/ic_popup_reminder"
-                        app:tint="#005A36"
+                        android:src="@drawable/ic_qa_notifications"
                         android:contentDescription="Notifications" />
 
                     <TextView

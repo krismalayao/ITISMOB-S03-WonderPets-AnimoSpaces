@@ -94,8 +94,14 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
 
         String course = slot.getCourseCode() != null && !slot.getCourseCode().equalsIgnoreCase("NONE") && !slot.getCourseCode().isEmpty()
                 ? slot.getCourseCode() + (slot.getSection() != null && !slot.getSection().equalsIgnoreCase("NONE") && !slot.getSection().isEmpty() ? " (" + slot.getSection() + ")" : "")
-                : "No Class Scheduled";
-        holder.tvCourse.setText(course);
+                : "";
+        
+        if (course.isEmpty()) {
+            holder.tvCourse.setVisibility(View.GONE);
+        } else {
+            holder.tvCourse.setText(course);
+            holder.tvCourse.setVisibility(View.VISIBLE);
+        }
 
         String day = slot.getDay() != null && !slot.getDay().equalsIgnoreCase("NONE") ? slot.getDay() : "";
         String time = slot.getSchedule() != null && !slot.getSchedule().equalsIgnoreCase("NONE") ? slot.getSchedule() : "";

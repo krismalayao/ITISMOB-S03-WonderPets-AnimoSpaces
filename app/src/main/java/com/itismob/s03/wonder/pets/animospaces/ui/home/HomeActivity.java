@@ -39,6 +39,7 @@ import com.itismob.s03.wonder.pets.animospaces.ui.notifications.NotificationsAct
 import com.itismob.s03.wonder.pets.animospaces.ui.profile.ProfileActivity;
 import com.itismob.s03.wonder.pets.animospaces.util.BottomNavHelper;
 import com.itismob.s03.wonder.pets.animospaces.util.CalendarExporter;
+import com.itismob.s03.wonder.pets.animospaces.util.NotificationBottomSheetHelper;
 import com.mapbox.maps.MapView;
 
 import java.util.ArrayList;

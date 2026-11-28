@@ -16,6 +16,7 @@ import com.itismob.s03.wonder.pets.animospaces.ui.admin.AdminActivity;
 import com.itismob.s03.wonder.pets.animospaces.ui.home.HomeActivity;
 import com.itismob.s03.wonder.pets.animospaces.ui.notifications.NotificationsActivity;
 import com.itismob.s03.wonder.pets.animospaces.ui.profile.ProfileActivity;
+import com.itismob.s03.wonder.pets.animospaces.util.NotificationBottomSheetHelper;
 
 public class BottomNavHelper {
 
@@ -120,7 +121,7 @@ public class BottomNavHelper {
                     activity.startActivity(intent);
                     activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
                 } else if (canReserve) {
-                    // Faculty/Org Tab 2 opens User Notifications
+                    // Faculty/Org Tab 2 opens User Notifications activity
                     if (activeIndex != 2) {
                         Intent intent = new Intent(activity, NotificationsActivity.class);
                         activity.startActivity(intent);
