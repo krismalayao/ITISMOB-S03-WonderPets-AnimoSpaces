@@ -7,6 +7,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -406,7 +407,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void showReservationFormDialog(Room room) {
+    private void showReservationFormDialog(Room room, String prefillDate, String prefillTime) {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View view = getLayoutInflater().inflate(R.layout.layout_reservation_form, null);
         dialog.setContentView(view);
@@ -419,6 +420,13 @@ public class MainActivity extends AppCompatActivity {
         EditText etTimeSlot = view.findViewById(R.id.et_time_slot);
         EditText etAttendees = view.findViewById(R.id.et_attendees);
         MaterialButton btnSubmit = view.findViewById(R.id.btn_submit_request);
+
+        if (prefillDate != null && !prefillDate.isEmpty()) {
+            etDate.setText(prefillDate);
+        }
+        if (prefillTime != null && !prefillTime.isEmpty()) {
+            etTimeSlot.setText(prefillTime);
+        }
 
         UserRole activeRole = UserManager.getInstance().getUserRole();
         tvTitle.setText("Reserve " + room.getRoomCode() + " (" + room.getBuildingName() + ")");
@@ -466,7 +474,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvTitle = dialogView.findViewById(R.id.tv_dialog_room_title);
         TextView tvSubtitle = dialogView.findViewById(R.id.tv_dialog_building_subtitle);
         RecyclerView rvSlots = dialogView.findViewById(R.id.rv_schedule_slots);
-        MaterialButton btnClose = dialogView.findViewById(R.id.btn_schedule_close);
+        ImageButton btnClose = dialogView.findViewById(R.id.btn_schedule_close_x);
         MaterialButton btnReserve = dialogView.findViewById(R.id.btn_schedule_reserve);
 
         tvTitle.setText("Room " + room.getRoomCode() + " (" + room.getRoomType() + ")");
@@ -502,8 +510,27 @@ public class MainActivity extends AppCompatActivity {
         if (canReserve) {
             btnReserve.setVisibility(View.VISIBLE);
             btnReserve.setOnClickListener(v -> {
+                List<ScheduleSlot> selected = slotAdapter.getSelectedSlots();
+                if (selected.isEmpty()) {
+                    Toast.makeText(this, "Please select at least one available time slot.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                StringBuilder dateBuilder = new StringBuilder();
+                StringBuilder timeBuilder = new StringBuilder();
+                for (int i = 0; i < selected.size(); i++) {
+                    ScheduleSlot s = selected.get(i);
+                    if (i == 0) {
+                        dateBuilder.append(s.getDay() != null && !s.getDay().equalsIgnoreCase("NONE") ? s.getDay() : "Oct 15, 2026");
+                    }
+                    timeBuilder.append(s.getSchedule());
+                    if (i < selected.size() - 1) {
+                        timeBuilder.append(", ");
+                    }
+                }
+
                 dialog.dismiss();
-                showReservationFormDialog(room);
+                showReservationFormDialog(room, dateBuilder.toString(), timeBuilder.toString());
             });
         } else {
             btnReserve.setVisibility(View.GONE);

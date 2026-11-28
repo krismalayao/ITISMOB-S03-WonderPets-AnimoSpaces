@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.card.MaterialCardView;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 
@@ -60,6 +61,16 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
         notifyDataSetChanged();
     }
 
+    public List<ScheduleSlot> getSelectedSlots() {
+        List<ScheduleSlot> selected = new ArrayList<>();
+        for (ScheduleSlot s : allSlots) {
+            if (s.isSelected()) {
+                selected.add(s);
+            }
+        }
+        return selected;
+    }
+
     private static int getDayRank(String day) {
         if (day == null) return 8;
         String d = day.trim().toLowerCase();
@@ -92,6 +103,17 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
             holder.tvStatus.setTextColor(Color.parseColor("#B91C1C"));
         }
 
+        // Selection styling
+        if (slot.isSelected()) {
+            holder.cardView.setCardBackgroundColor(Color.parseColor("#ECFDF5"));
+            holder.cardView.setStrokeColor(Color.parseColor("#005A36"));
+            holder.cardView.setStrokeWidth(3);
+        } else {
+            holder.cardView.setCardBackgroundColor(Color.parseColor("#F9FAFB"));
+            holder.cardView.setStrokeColor(Color.parseColor("#E2E8F0"));
+            holder.cardView.setStrokeWidth(1);
+        }
+
         String course = slot.getCourseCode() != null && !slot.getCourseCode().equalsIgnoreCase("NONE") && !slot.getCourseCode().isEmpty()
                 ? slot.getCourseCode() + (slot.getSection() != null && !slot.getSection().equalsIgnoreCase("NONE") && !slot.getSection().isEmpty() ? " (" + slot.getSection() + ")" : "")
                 : "";
@@ -104,14 +126,23 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
         }
 
         String day = slot.getDay() != null && !slot.getDay().equalsIgnoreCase("NONE") ? slot.getDay() : "";
+        String dateStr = slot.getDateFormatted();
         String time = slot.getSchedule() != null && !slot.getSchedule().equalsIgnoreCase("NONE") ? slot.getSchedule() : "";
         
         if (!day.isEmpty() || !time.isEmpty()) {
-            holder.tvTime.setText(day + (day.isEmpty() || time.isEmpty() ? "" : " @ ") + time);
+            String displayTime = (!day.isEmpty() ? day + " (" + dateStr + ")" : dateStr) + (!time.isEmpty() ? " @ " + time : "");
+            holder.tvTime.setText(displayTime);
             holder.tvTime.setVisibility(View.VISIBLE);
         } else {
             holder.tvTime.setVisibility(View.GONE);
         }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (slot.isAvailable()) {
+                slot.setSelected(!slot.isSelected());
+                notifyItemChanged(position);
+            }
+        });
     }
 
     @Override
@@ -120,12 +151,14 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
     }
 
     static class SlotViewHolder extends RecyclerView.ViewHolder {
+        MaterialCardView cardView;
         TextView tvStatus;
         TextView tvCourse;
         TextView tvTime;
 
         SlotViewHolder(@NonNull View itemView) {
             super(itemView);
+            cardView = (MaterialCardView) itemView;
             tvStatus = itemView.findViewById(R.id.tv_slot_status);
             tvCourse = itemView.findViewById(R.id.tv_slot_course);
             tvTime = itemView.findViewById(R.id.tv_slot_time);

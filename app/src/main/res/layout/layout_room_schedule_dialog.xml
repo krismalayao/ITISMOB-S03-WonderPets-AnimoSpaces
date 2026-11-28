@@ -16,15 +16,36 @@
         android:layout_marginBottom="16dp"
         android:background="#D1D5DB" />
 
-    <TextView
-        android:id="@+id/tv_dialog_room_title"
+    <!-- Top Header: Title & Return Icon -->
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="Schedule for Room J109"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="#005A36"
-        android:layout_marginBottom="4dp" />
+        android:layout_marginBottom="4dp">
+
+        <TextView
+            android:id="@+id/tv_dialog_room_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toStartOf="@id/btn_schedule_close_x"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            tools:text="Schedule for Room J109"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#005A36" />
+
+        <ImageButton
+            android:id="@+id/btn_schedule_close_x"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#005A36"
+            android:contentDescription="Return"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true" />
+
+    </RelativeLayout>
 
     <TextView
         android:id="@+id/tv_dialog_building_subtitle"
@@ -113,26 +134,15 @@
         tools:listitem="@layout/item_schedule_slot"
         android:layout_marginBottom="20dp" />
 
-    <!-- Action Buttons -->
+    <!-- Action Button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_schedule_close"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="50dp"
-            android:text="Close"
-            android:textSize="14sp"
-            android:textColor="#4B5563"
-            android:layout_marginEnd="8dp" />
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_schedule_reserve"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="50dp"
             android:text="Proceed to Reserve"
             android:textSize="14sp"

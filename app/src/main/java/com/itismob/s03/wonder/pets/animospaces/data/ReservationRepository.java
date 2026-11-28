@@ -2,10 +2,12 @@ package com.itismob.s03.wonder.pets.animospaces.data;
 
 import android.content.Context;
 
+import com.itismob.s03.wonder.pets.animospaces.model.Building;
 import com.itismob.s03.wonder.pets.animospaces.model.NotificationItem;
 import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
 import com.itismob.s03.wonder.pets.animospaces.model.ReservationStatus;
 import com.itismob.s03.wonder.pets.animospaces.model.Room;
+import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.service.NotificationHelper;
 
@@ -172,6 +174,22 @@ public class ReservationRepository {
         }
     }
 
+    public void markRoomSlotOccupied(String roomCode, String timeSlot) {
+        try {
+            for (Building b : CampusRepository.getInstance().getAllBuildings()) {
+                for (Room r : CampusRepository.getInstance().getRoomsForBuilding(b.getId())) {
+                    if (r.getRoomCode().equalsIgnoreCase(roomCode)) {
+                        for (ScheduleSlot s : r.getScheduleSlots()) {
+                            if (timeSlot != null && s.getSchedule() != null && s.getSchedule().equalsIgnoreCase(timeSlot)) {
+                                s.setAvailable(false);
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
     public Reservation submitReservation(Room room, String requestedBy, UserRole role, String eventTitle, String eventPurpose, String dateString, String timeSlot, int attendees) {
         String resId = "res_" + (System.currentTimeMillis() % 10000);
         Reservation newRes = new Reservation(
@@ -181,6 +199,7 @@ public class ReservationRepository {
         );
 
         reservations.add(0, newRes);
+        markRoomSlotOccupied(room.getRoomCode(), timeSlot);
 
         NotificationItem notif = new NotificationItem(
                 "notif_" + System.currentTimeMillis(),
@@ -208,6 +227,7 @@ public class ReservationRepository {
         for (Reservation r : reservations) {
             if (r.getId().equalsIgnoreCase(reservationId)) {
                 r.setStatus(ReservationStatus.APPROVED);
+                markRoomSlotOccupied(r.getRoomCode(), r.getTimeSlot());
 
                 // Add Approval Notification
                 NotificationItem notif = new NotificationItem(
@@ -284,7 +304,7 @@ public class ReservationRepository {
                         NotificationItem.Type.SYSTEM,
                         false,
                         reservationId
-                );
+                    );
                 notifications.add(0, notif);
                 break;
             }
