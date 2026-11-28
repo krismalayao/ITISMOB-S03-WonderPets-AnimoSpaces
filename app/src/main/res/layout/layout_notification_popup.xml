@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="24dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="8dp"
+    app:strokeWidth="1.5dp"
+    app:strokeColor="#005A36"
+    app:cardBackgroundColor="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Header: Title & Close X Button -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:id="@+id/tv_popup_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toStartOf="@id/btn_popup_close_x"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                tools:text="Reservation Approved! 🎉"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#005A36" />
+
+            <ImageButton
+                android:id="@+id/btn_popup_close_x"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                app:tint="#005A36"
+                android:contentDescription="Close"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
+
+        </RelativeLayout>
+
+        <!-- Timestamp -->
+        <TextView
+            android:id="@+id/tv_popup_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="1 hour ago"
+            android:textSize="12sp"
+            android:textColor="#9CA3AF"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Message Body -->
+        <TextView
+            android:id="@+id/tv_popup_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Your request for A0802 (Andrew Gonzalez Hall) was approved by Admin."
+            android:textSize="14sp"
+            android:textColor="#374151"
+            android:lineSpacingExtra="4dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Linked Reservation Details Box -->
+        <LinearLayout
+            android:id="@+id/layout_popup_reservation_specs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#ECFDF5"
+            android:padding="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/tv_popup_venue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="📍 Venue: A0802 (Andrew Gonzalez Hall)"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#065F46"
+                android:layout_marginBottom="6dp" />
+
+            <TextView
+                android:id="@+id/tv_popup_schedule"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="📅 Oct 15, 2026 | ⏰ 1:00 PM - 3:00 PM"
+                android:textSize="13sp"
+                android:textColor="#047857" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
