@@ -76,7 +76,11 @@ public class UserManager {
     }
 
     public void loginByEmail(String inputEmail) {
-        String emailLower = inputEmail.toLowerCase().trim();
+        loginByGoogle(inputEmail, null, null, null);
+    }
+
+    public void loginByGoogle(String inputEmail, String displayName, String givenName, String familyName) {
+        String emailLower = inputEmail != null ? inputEmail.toLowerCase().trim() : "";
         UserRole targetRole;
         if (emailLower.contains("admin")) {
             targetRole = UserRole.ADMIN;
@@ -90,30 +94,48 @@ public class UserManager {
 
         // Check if we have a saved custom profile for this role
         CustomProfile custom = savedProfiles.get(targetRole);
-        if (custom != null) {
+        if (custom != null && (givenName == null || givenName.isEmpty())) {
             this.firstName = custom.firstName;
             this.lastName = custom.lastName;
-            this.email = emailLower; // Keep entered email or custom email
+            this.email = emailLower;
             this.idNumber = custom.idNumber;
             this.userRole = targetRole;
             this.profileImageUri = custom.profileImageUri;
         } else {
+            String first = givenName;
+            String last = familyName;
+            if ((first == null || first.trim().isEmpty()) && displayName != null && !displayName.trim().isEmpty()) {
+                String[] parts = splitName(displayName);
+                first = parts[0];
+                last = parts[1];
+            }
+
             if (targetRole == UserRole.ADMIN) {
-                setSession("Francis", "Reyes", "12299999", emailLower, UserRole.ADMIN);
+                if (first == null || first.trim().isEmpty()) first = "Francis";
+                if (last == null) last = "Reyes";
+                setSession(first, last, "12299999", emailLower, UserRole.ADMIN);
             } else if (targetRole == UserRole.FACULTY) {
-                setSession("Kristopher", "Malayao", "12233333", emailLower, UserRole.FACULTY);
+                if (first == null || first.trim().isEmpty()) first = "Kristopher";
+                if (last == null) last = "Malayao";
+                setSession(first, last, "12233333", emailLower, UserRole.FACULTY);
             } else if (targetRole == UserRole.STUDENT_ORGANIZATION) {
-                setSession("Computer Studies Government (CSORG)", "", "12222222", emailLower, UserRole.STUDENT_ORGANIZATION);
+                if (first == null || first.trim().isEmpty()) first = "Computer Studies Government (CSORG)";
+                if (last == null) last = "";
+                setSession(first, last, "12222222", emailLower, UserRole.STUDENT_ORGANIZATION);
             } else {
-                String first = "Juan";
-                String last = "Dela Cruz";
-                if (emailLower.contains("@")) {
-                    String prefix = emailLower.split("@")[0].replace("_", " ").replace(".", " ");
-                    if (!prefix.trim().isEmpty()) {
-                        String[] parts = splitName(capitalizeWords(prefix));
-                        first = parts[0];
-                        last = parts[1];
+                if (first == null || first.trim().isEmpty()) {
+                    first = "Juan";
+                    last = "Dela Cruz";
+                    if (emailLower.contains("@")) {
+                        String prefix = emailLower.split("@")[0].replace("_", " ").replace(".", " ");
+                        if (!prefix.trim().isEmpty()) {
+                            String[] parts = splitName(capitalizeWords(prefix));
+                            first = parts[0];
+                            last = parts[1];
+                        }
                     }
+                } else if (last == null) {
+                    last = "";
                 }
                 setSession(first, last, "12211111", emailLower, UserRole.REGULAR_STUDENT);
             }

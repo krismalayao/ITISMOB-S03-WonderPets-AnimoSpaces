@@ -45,4 +45,9 @@ dependencies {
 
     // Mapbox Maps SDK for Android
     implementation("com.mapbox.maps:android:11.10.0")
+
+    // Android Credential Manager & Google Sign-In
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }

@@ -104,6 +104,23 @@
             app:cornerRadius="26dp"
             android:backgroundTint="#005A36"
             android:textColor="#FFFFFF"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Google Sign In Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_google_signin"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Sign in with Google"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
+            app:cornerRadius="26dp"
+            app:strokeColor="#005A36"
+            app:strokeWidth="1.5dp"
+            android:textColor="#005A36"
+            app:backgroundTint="#FFFFFF"
             android:layout_marginBottom="20dp" />
 
         <!-- Bottom Signup Link -->
