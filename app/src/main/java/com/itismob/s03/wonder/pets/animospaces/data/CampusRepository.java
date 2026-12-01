@@ -61,7 +61,7 @@ public class CampusRepository {
 
         Building laSalle = new Building(
                 "bld_lasalle", "St. La Salle Hall", "LS", Campus.DLSU_MANILA,
-                14.5658, 120.9930,
+                14.564450179680232, 120.99379936811474,
                 generateFloorList(3),
                 "Historic flagship building featuring central administrative offices, chapel, and classical lecture rooms.",
                 "Administrative / Academic"
@@ -69,15 +69,15 @@ public class CampusRepository {
 
         Building stJoseph = new Building(
                 "bld_sj", "St. Joseph Hall", "SJ", Campus.DLSU_MANILA,
-                14.5652, 120.9934,
+                14.564927146081555, 120.99252221039674,
                 generateFloorList(3),
                 "Academic building housing science classrooms, psychology laboratories, and department suites.",
                 "Academic / Lab"
         );
 
         Building henrySy = new Building(
-                "bld_henrysy", "Henry Sy Sr. Hall", "HENRY_SY", Campus.DLSU_MANILA,
-                14.5649, 120.9932,
+                "bld_henrysy", "Henry Sy Sr. Hall", "HENRY SY", Campus.DLSU_MANILA,
+                14.565019578662369, 120.99309007228446,
                 generateFloorList(15),
                 "Central Learning Commons, university library, innovation spaces, research centers, and executive offices.",
                 "Library / Academic"
@@ -85,7 +85,7 @@ public class CampusRepository {
 
         Building yuchengco = new Building(
                 "bld_yuchengco", "Yuchengco Hall", "YUCHENGCO", Campus.DLSU_MANILA,
-                14.5644, 120.9938,
+                14.564235404939012, 120.99322536742815,
                 generateFloorList(9),
                 "Rizal Auditorium, College of Liberal Arts classrooms, museum, and executive conference suites.",
                 "Auditorium / Academic"
@@ -93,7 +93,7 @@ public class CampusRepository {
 
         Building miguel = new Building(
                 "bld_miguel", "Miguel Hall", "MIGUEL", Campus.DLSU_MANILA,
-                14.5640, 120.9937,
+                14.565653369407785, 120.99253475321292,
                 generateFloorList(4),
                 "Humanities classrooms, student organization hubs, and faculty consultation offices.",
                 "Academic"
@@ -101,7 +101,7 @@ public class CampusRepository {
 
         Building velasco = new Building(
                 "bld_velasco", "Velasco Hall", "VELASCO", Campus.DLSU_MANILA,
-                14.5636, 120.9934,
+                14.565514854549924, 120.99323292377709,
                 generateFloorList(5),
                 "Gokongwei College of Engineering (GCOE) building with engineering laboratories, workshops, and classrooms.",
                 "Engineering Lab"
@@ -109,15 +109,15 @@ public class CampusRepository {
 
         Building gokongwei = new Building(
                 "bld_gokongwei", "Gokongwei Hall", "GOKONGWEI", Campus.DLSU_MANILA,
-                14.5643, 120.9926,
+                14.566288005734872, 120.9929581914961,
                 generateFloorList(4),
                 "College of Computer Studies (CCS) headquarters, advanced computer laboratories, and research centers.",
                 "Laboratory / Academic"
         );
 
         Building mutienMarie = new Building(
-                "bld_mutien", "Mutien Marie Hall", "MUTIEN_MARIE", Campus.DLSU_MANILA,
-                14.5637, 120.9927,
+                "bld_mutien", "Mutien Marie Hall", "MUTIEN MARIE", Campus.DLSU_MANILA,
+                14.565821256806508, 120.99222271549922,
                 generateFloorList(12),
                 "Modern multi-storey facility featuring state-of-the-art interactive classrooms, offices, and study spaces.",
                 "Academic"
@@ -125,7 +125,7 @@ public class CampusRepository {
 
         Building andrew = new Building(
                 "bld_andrew", "Andrew Gonzalez Hall", "ANDREW", Campus.DLSU_MANILA,
-                14.5639, 120.9930,
+                14.567097480223753, 120.992631612683,
                 generateFloorList(20),
                 "20-storey multi-purpose academic and administrative building housing high-capacity classrooms and multi-media halls.",
                 "Academic"
@@ -133,7 +133,7 @@ public class CampusRepository {
 
         Building razon = new Building(
                 "bld_razon", "Enrique M. Razon Sports Complex", "RAZON", Campus.DLSU_MANILA,
-                14.5633, 120.9931,
+                14.566949310739854, 120.99186760330544,
                 generateFloorList(10),
                 "10-storey sports facility featuring basketball courts, Olympic pool, martial arts gym, and athletic training centers.",
                 "Sports Complex"
