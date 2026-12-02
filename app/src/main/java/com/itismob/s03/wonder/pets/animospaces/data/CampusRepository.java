@@ -281,28 +281,53 @@ public class CampusRepository {
     private BuildingInfo mapBuilding(String rawName) {
         if (rawName == null) return new BuildingInfo("bld_andrew", "Andrew Gonzalez Hall");
         String upper = rawName.toUpperCase().trim();
-        if (upper.contains("ANDREW")) {
+        
+        String id = "bld_custom_" + upper.replaceAll("[^A-Z0-9]", "_").toLowerCase();
+        String name = rawName.trim();
+
+        if (upper.contains("ANDREW") || upper.contains("AG")) {
             return new BuildingInfo("bld_andrew", "Andrew Gonzalez Hall");
-        } else if (upper.contains("JOSEPH")) {
+        } else if (upper.contains("JOSEPH") || upper.equals("SJ")) {
             return new BuildingInfo("bld_sj", "St. Joseph Hall");
-        } else if (upper.contains("HENRY")) {
+        } else if (upper.contains("HENRY") || upper.contains("HS") || upper.contains("SY")) {
             return new BuildingInfo("bld_henrysy", "Henry Sy Sr. Hall");
-        } else if (upper.contains("YUCHENCCO")) {
+        } else if (upper.contains("YUCHENGCO") || upper.contains("YUCHENCO") || upper.contains("YC")) {
             return new BuildingInfo("bld_yuchengco", "Yuchengco Hall");
-        } else if (upper.contains("MIGUEL")) {
+        } else if (upper.contains("MIGUEL") || upper.equals("M")) {
             return new BuildingInfo("bld_miguel", "Miguel Hall");
-        } else if (upper.contains("VELASCO")) {
+        } else if (upper.contains("VELASCO") || upper.equals("V")) {
             return new BuildingInfo("bld_velasco", "Velasco Hall");
-        } else if (upper.contains("GOKONGWEI")) {
+        } else if (upper.contains("GOKONGWEI") || upper.contains("GOKG") || upper.contains("CCS")) {
             return new BuildingInfo("bld_gokongwei", "Gokongwei Hall");
-        } else if (upper.contains("MUTIEN")) {
+        } else if (upper.contains("MUTIEN") || upper.contains("MARIE")) {
             return new BuildingInfo("bld_mutien", "Mutien Marie Hall");
-        } else if (upper.contains("LASALLE") || upper.contains("LA SALLE")) {
+        } else if (upper.contains("LASALLE") || upper.contains("LA SALLE") || upper.equals("LS")) {
             return new BuildingInfo("bld_lasalle", "St. La Salle Hall");
-        } else if (upper.contains("RAZON")) {
+        } else if (upper.contains("RAZON") || upper.contains("SPORTS")) {
             return new BuildingInfo("bld_razon", "Enrique M. Razon Sports Complex");
         }
-        return new BuildingInfo("bld_andrew", rawName);
+
+        // Check if building already exists in buildings list
+        for (Building b : buildings) {
+            if (b.getName().equalsIgnoreCase(name) || b.getId().equals(id)) {
+                return new BuildingInfo(b.getId(), b.getName());
+            }
+        }
+
+        // Dynamically create and register new building on the fly
+        Building newBld = new Building(
+                id,
+                name,
+                name.length() > 6 ? name.substring(0, 6).toUpperCase() : name.toUpperCase(),
+                Campus.DLSU_MANILA,
+                14.5650, 120.9930,
+                generateFloorList(10),
+                "Imported building from Firestore: " + name,
+                "Academic"
+        );
+        buildings.add(newBld);
+
+        return new BuildingInfo(id, name);
     }
 
     private int parseFloorLevel(String roomCode) {
