@@ -19,8 +19,6 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
-
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.itismob.s03.wonder.pets.animospaces.MainActivity;
@@ -206,11 +204,11 @@ public class HomeActivity extends AppCompatActivity {
         if (ivHomeAvatar != null) {
             String uriStr = userManager.getProfileImageUri();
             if (uriStr != null && !uriStr.isEmpty()) {
-                Glide.with(this)
-                        .load(uriStr)
-                        .placeholder(R.drawable.ic_user_avatar)
-                        .error(R.drawable.ic_user_avatar)
-                        .into(ivHomeAvatar);
+                try {
+                    ivHomeAvatar.setImageURI(Uri.parse(uriStr));
+                } catch (Exception e) {
+                    ivHomeAvatar.setImageResource(R.drawable.ic_user_avatar);
+                }
             } else {
                 ivHomeAvatar.setImageResource(R.drawable.ic_user_avatar);
             }

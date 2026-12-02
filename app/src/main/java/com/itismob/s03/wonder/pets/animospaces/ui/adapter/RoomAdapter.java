@@ -73,25 +73,21 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
                 holder.btnReserve.setEnabled(true);
                 holder.btnReserve.setAlpha(1.0f);
             } else {
-                holder.btnReserve.setText("Restricted");
+                holder.btnReserve.setText("View Schedule");
                 holder.btnReserve.setEnabled(true);
-                holder.btnReserve.setAlpha(0.6f);
+                holder.btnReserve.setAlpha(0.8f);
             }
         } else {
             holder.tvStatus.setText(R.string.status_reserved);
             holder.tvStatus.setTextColor(Color.parseColor("#B91C1C"));
             holder.tvStatus.setBackgroundResource(R.drawable.bg_status_reserved);
-            holder.btnReserve.setText("Reserved");
-            holder.btnReserve.setEnabled(false);
-            holder.btnReserve.setAlpha(0.5f);
+            holder.btnReserve.setText("View Schedule");
+            holder.btnReserve.setEnabled(true);
+            holder.btnReserve.setAlpha(0.8f);
         }
 
         holder.btnReserve.setOnClickListener(v -> {
-            if (!canUserBook) {
-                Toast.makeText(v.getContext(), "Regular students are not allowed to select or reserve rooms.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (reserveClickListener != null && room.isAvailable()) {
+            if (reserveClickListener != null) {
                 reserveClickListener.onReserveClick(room);
             }
         });

@@ -5,12 +5,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.itismob.s03.wonder.pets.animospaces.R;
+import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 
 import java.util.ArrayList;
@@ -138,6 +140,10 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
         }
 
         holder.itemView.setOnClickListener(v -> {
+            if (!UserManager.getInstance().canReserve()) {
+                Toast.makeText(v.getContext(), "Regular students can view schedules but cannot select time slots.", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (slot.isAvailable()) {
                 slot.setSelected(!slot.isSelected());
                 notifyItemChanged(position);

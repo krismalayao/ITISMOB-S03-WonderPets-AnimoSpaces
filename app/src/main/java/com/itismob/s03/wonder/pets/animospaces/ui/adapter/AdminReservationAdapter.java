@@ -14,6 +14,7 @@ import com.google.android.material.button.MaterialButton;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
 import com.itismob.s03.wonder.pets.animospaces.model.ReservationStatus;
+import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +56,11 @@ public class AdminReservationAdapter extends RecyclerView.Adapter<AdminReservati
         holder.tvTitle.setText(item.getEventTitle());
         holder.tvRoomCode.setText(item.getRoomCode());
         holder.tvRequester.setText("Requested by: " + item.getRequestedBy() + " (" + item.getRequesterRole().getDisplayName() + ")");
-        holder.tvSchedule.setText(item.getDateString() + " • " + item.getTimeSlot() + " (" + item.getAttendeeCount() + " Attendees)");
+        if (item.getRequesterRole() == UserRole.STUDENT_ORGANIZATION) {
+            holder.tvSchedule.setText(item.getDateString() + " • " + item.getTimeSlot() + " (" + item.getAttendeeCount() + " Attendees)");
+        } else {
+            holder.tvSchedule.setText(item.getTimeSlot() + " (" + item.getAttendeeCount() + " Attendees)");
+        }
         holder.tvPurpose.setText("Purpose: " + item.getEventPurpose());
 
         ReservationStatus status = item.getStatus();

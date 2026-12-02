@@ -15,7 +15,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.textfield.TextInputEditText;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.ReservationRepository;
 import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
@@ -141,24 +144,32 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void showModifyDialog(Reservation reservation) {
-        EditText input = new EditText(this);
-        input.setText(reservation.getTimeSlot());
-        input.setHint("New Time Slot (e.g. 2:00 PM - 4:00 PM)");
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.layout_modify_reservation_dialog, null);
+        dialog.setContentView(dialogView);
 
-        new AlertDialog.Builder(this)
-                .setTitle("Modify Reservation Time")
-                .setMessage("Update time slot for " + reservation.getRoomCode() + ":")
-                .setView(input)
-                .setPositiveButton("Update", (dialog, which) -> {
-                    String newTime = input.getText().toString().trim();
-                    if (!newTime.isEmpty()) {
-                        reservationRepository.modifyReservation(reservation.getId(), newTime, reservation.getDateString());
-                        Toast.makeText(AdminActivity.this, "Reservation time updated.", Toast.LENGTH_SHORT).show();
-                        loadReservations();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        TextView tvSubtitle = dialogView.findViewById(R.id.tv_modify_subtitle);
+        TextInputEditText etTimeSlot = dialogView.findViewById(R.id.et_modify_time_slot);
+        MaterialButton btnCancel = dialogView.findViewById(R.id.btn_modify_cancel);
+        MaterialButton btnUpdate = dialogView.findViewById(R.id.btn_modify_update);
+
+        tvSubtitle.setText("Update time slot for Room " + reservation.getRoomCode());
+        etTimeSlot.setText(reservation.getTimeSlot());
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnUpdate.setOnClickListener(v -> {
+            String newTime = etTimeSlot.getText() != null ? etTimeSlot.getText().toString().trim() : "";
+            if (!newTime.isEmpty()) {
+                reservationRepository.modifyReservation(reservation.getId(), newTime, reservation.getDateString());
+                Toast.makeText(AdminActivity.this, "Reservation time updated.", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+                loadReservations();
+            } else {
+                Toast.makeText(this, "Please enter a valid time slot.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dialog.show();
     }
 
     private void loadReservations() {

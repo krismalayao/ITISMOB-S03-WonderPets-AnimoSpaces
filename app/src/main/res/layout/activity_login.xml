@@ -121,6 +121,10 @@
             app:strokeWidth="1.5dp"
             android:textColor="#005A36"
             app:backgroundTint="#FFFFFF"
+            app:icon="@drawable/ic_google_logo"
+            app:iconTint="@null"
+            app:iconGravity="textStart"
+            app:iconPadding="12dp"
             android:layout_marginBottom="20dp" />
 
         <!-- Bottom Signup Link -->

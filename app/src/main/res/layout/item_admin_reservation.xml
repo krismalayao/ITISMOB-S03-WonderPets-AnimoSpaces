@@ -144,7 +144,7 @@
                 android:id="@+id/btn_approve"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
-                android:text="Approve"
+                android:text="APPROVE"
                 android:textSize="11sp"
                 app:cornerRadius="19dp"
                 android:backgroundTint="#005A36"

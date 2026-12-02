@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
 import com.itismob.s03.wonder.pets.animospaces.model.ReservationStatus;
+import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +63,12 @@ public class UserReservationAdapter extends RecyclerView.Adapter<UserReservation
 
         holder.tvVenue.setText(res.getRoomCode() + " • " + res.getBuildingName());
         holder.tvTitle.setText(res.getEventTitle());
-        holder.tvDate.setText("📅 " + res.getDateString());
+        if (res.getRequesterRole() == UserRole.STUDENT_ORGANIZATION) {
+            holder.tvDate.setText("📅 " + res.getDateString());
+            holder.tvDate.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvDate.setVisibility(View.GONE);
+        }
         holder.tvTime.setText("⏰ " + res.getTimeSlot());
         holder.tvAttendees.setText("👥 " + res.getAttendeeCount() + " Attendees • " + res.getEventPurpose());
 

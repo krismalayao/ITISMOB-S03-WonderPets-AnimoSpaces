@@ -4,11 +4,13 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,11 +20,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.ReservationRepository;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
 import com.itismob.s03.wonder.pets.animospaces.model.ReservationStatus;
+import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.ui.adapter.AdminReservationAdapter;
 import com.itismob.s03.wonder.pets.animospaces.ui.adapter.UserReservationAdapter;
 import com.itismob.s03.wonder.pets.animospaces.util.CalendarExporter;
@@ -80,7 +84,7 @@ public class ReservationDashboardActivity extends AppCompatActivity {
 
                 @Override
                 public void onModify(Reservation reservation) {
-                    showReservationDetailsBottomSheet(reservation);
+                    showModifyDialog(reservation);
                 }
 
                 @Override
@@ -150,7 +154,12 @@ public class ReservationDashboardActivity extends AppCompatActivity {
         tvRoomCode.setText(reservation.getRoomCode());
         tvBuildingName.setText(reservation.getBuildingName());
         tvRequester.setText(reservation.getRequestedBy() + " (" + (reservation.getRequesterRole() != null ? reservation.getRequesterRole().getDisplayName() : "User") + ")");
-        tvDate.setText("📅 " + reservation.getDateString());
+        if (reservation.getRequesterRole() == UserRole.STUDENT_ORGANIZATION) {
+            tvDate.setText("📅 " + reservation.getDateString());
+            tvDate.setVisibility(View.VISIBLE);
+        } else {
+            tvDate.setVisibility(View.GONE);
+        }
         tvTime.setText("⏰ " + reservation.getTimeSlot());
         tvAttendees.setText("👥 " + reservation.getAttendeeCount() + " Expected Attendees");
         tvPurpose.setText(reservation.getEventPurpose());
@@ -193,6 +202,35 @@ public class ReservationDashboardActivity extends AppCompatActivity {
         }
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+    }
+
+    private void showModifyDialog(Reservation reservation) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.layout_modify_reservation_dialog, null);
+        dialog.setContentView(dialogView);
+
+        TextView tvSubtitle = dialogView.findViewById(R.id.tv_modify_subtitle);
+        TextInputEditText etTimeSlot = dialogView.findViewById(R.id.et_modify_time_slot);
+        MaterialButton btnCancel = dialogView.findViewById(R.id.btn_modify_cancel);
+        MaterialButton btnUpdate = dialogView.findViewById(R.id.btn_modify_update);
+
+        tvSubtitle.setText("Update time slot for Room " + reservation.getRoomCode());
+        etTimeSlot.setText(reservation.getTimeSlot());
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnUpdate.setOnClickListener(v -> {
+            String newTime = etTimeSlot.getText() != null ? etTimeSlot.getText().toString().trim() : "";
+            if (!newTime.isEmpty()) {
+                ReservationRepository.getInstance().modifyReservation(reservation.getId(), newTime, reservation.getDateString());
+                Toast.makeText(ReservationDashboardActivity.this, "Reservation time updated.", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+                loadReservations();
+            } else {
+                Toast.makeText(this, "Please enter a valid time slot.", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         dialog.show();
     }
