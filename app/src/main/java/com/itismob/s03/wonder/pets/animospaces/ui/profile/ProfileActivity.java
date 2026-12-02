@@ -22,6 +22,8 @@ import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
@@ -79,18 +81,7 @@ public class ProfileActivity extends AppCompatActivity {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Uri imageUri = result.getData().getData();
                         if (imageUri != null) {
-                            try {
-                                getContentResolver().takePersistableUriPermission(imageUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            } catch (Exception ignored) {}
-                            UserManager.getInstance().setProfileImageUri(imageUri.toString());
-                            if (ivProfileAvatar != null) {
-                                Glide.with(this)
-                                        .load(imageUri)
-                                        .placeholder(R.drawable.ic_user_avatar)
-                                        .error(R.drawable.ic_user_avatar)
-                                        .into(ivProfileAvatar);
-                            }
-                            Toast.makeText(this, "Profile picture uploaded!", Toast.LENGTH_SHORT).show();
+                            uploadProfileImageToFirebaseStorage(imageUri);
                         }
                     }
                 }
@@ -133,7 +124,7 @@ public class ProfileActivity extends AppCompatActivity {
                 }
 
                 // Sync text profile data to Firestore (without image upload/cloud costs)
-                syncProfileDataToFirestore(email, user.getFirstName(), user.getLastName(), id, role != null ? role.name() : "REGULAR_STUDENT");
+                syncProfileDataToFirestore(email, user.getFirstName(), user.getLastName(), id, role != null ? role.name() : "REGULAR_STUDENT", user.getProfileImageUri());
 
                 Toast.makeText(this, "Profile changes saved successfully!", Toast.LENGTH_SHORT).show();
                 finish();
@@ -156,7 +147,40 @@ public class ProfileActivity extends AppCompatActivity {
         BottomNavHelper.setupBottomNav(this, 3); // Highlight Profile Tab (Index 3)
     }
 
-    private void syncProfileDataToFirestore(String email, String firstName, String lastName, String idNumber, String role) {
+    private void uploadProfileImageToFirebaseStorage(Uri imageUri) {
+        String userEmail = UserManager.getInstance().getEmail();
+        if (userEmail == null || userEmail.isEmpty()) {
+            userEmail = "user_" + System.currentTimeMillis();
+        }
+        final String finalEmail = userEmail;
+        String storagePath = "profile_images/" + finalEmail.replace(".", "_") + ".jpg";
+
+        StorageReference storageRef =
+                FirebaseStorage.getInstance().getReference().child(storagePath);
+
+        Toast.makeText(this, "Uploading profile picture to cloud storage...", Toast.LENGTH_SHORT).show();
+
+        storageRef.putFile(imageUri)
+                .addOnSuccessListener(taskSnapshot -> storageRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
+                    String downloadUrl = downloadUri.toString();
+                    UserManager.getInstance().setProfileImageUri(downloadUrl);
+
+                    if (ivProfileAvatar != null) {
+                        Glide.with(this)
+                                .load(downloadUrl)
+                                .placeholder(R.drawable.ic_user_avatar)
+                                .error(R.drawable.ic_user_avatar)
+                                .into(ivProfileAvatar);
+                    }
+
+                    syncProfileDataToFirestore(finalEmail, UserManager.getInstance().getFirstName(), UserManager.getInstance().getLastName(), UserManager.getInstance().getIdNumber(), UserManager.getInstance().getUserRole() != null ? UserManager.getInstance().getUserRole().name() : "REGULAR_STUDENT", downloadUrl);
+
+                    Toast.makeText(this, "Profile picture uploaded to cloud storage successfully!", Toast.LENGTH_SHORT).show();
+                }))
+                .addOnFailureListener(e -> Toast.makeText(this, "Upload failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+    }
+
+    private void syncProfileDataToFirestore(String email, String firstName, String lastName, String idNumber, String role, String profileImageUri) {
         if (email == null || email.isEmpty()) return;
         Map<String, Object> map = new HashMap<>();
         map.put("firstName", firstName);
@@ -164,10 +188,17 @@ public class ProfileActivity extends AppCompatActivity {
         map.put("email", email);
         map.put("idNumber", idNumber);
         map.put("role", role);
+        if (profileImageUri != null && !profileImageUri.isEmpty()) {
+            map.put("profileImageUri", profileImageUri);
+        }
 
         FirebaseFirestore.getInstance().collection("users")
                 .document(email)
                 .set(map, SetOptions.merge());
+    }
+
+    private void syncProfileDataToFirestore(String email, String firstName, String lastName, String idNumber, String role) {
+        syncProfileDataToFirestore(email, firstName, lastName, idNumber, role, UserManager.getInstance().getProfileImageUri());
     }
 
     @Override
