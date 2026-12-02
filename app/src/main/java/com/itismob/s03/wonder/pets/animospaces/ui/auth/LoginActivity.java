@@ -88,6 +88,7 @@ public class LoginActivity extends AppCompatActivity {
                                 String lastName = documentSnapshot.getString("lastName");
                                 String idNumber = documentSnapshot.getString("idNumber");
                                 String roleStr = documentSnapshot.getString("role");
+                                String profileImageUri = documentSnapshot.getString("profileImageUri");
                                 UserRole role = UserRole.REGULAR_STUDENT;
                                 try {
                                     if (roleStr != null) {
@@ -96,6 +97,9 @@ public class LoginActivity extends AppCompatActivity {
                                 } catch (Exception ignored) {}
 
                                 UserManager.getInstance().setSession(firstName, lastName, idNumber, email, role);
+                                if (profileImageUri != null && !profileImageUri.isEmpty()) {
+                                    UserManager.getInstance().setProfileImageUri(profileImageUri);
+                                }
                                 Toast.makeText(this, "Login successful! Welcome back, " + firstName + " (" + role.getDisplayName() + ")", Toast.LENGTH_SHORT).show();
                                 Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
                                 startActivity(intent);
@@ -172,6 +176,15 @@ public class LoginActivity extends AppCompatActivity {
                                         userMap.put("idNumber", UserManager.getInstance().getIdNumber());
                                         userMap.put("role", UserManager.getInstance().getUserRole().name());
                                         userMap.put("authProvider", "google");
+
+                                        db.collection("users")
+                                                .document(email)
+                                                .get()
+                                                .addOnSuccessListener(doc -> {
+                                                    if (doc.exists() && doc.getString("profileImageUri") != null) {
+                                                        UserManager.getInstance().setProfileImageUri(doc.getString("profileImageUri"));
+                                                    }
+                                                });
 
                                         db.collection("users")
                                                 .document(email)

@@ -97,6 +97,7 @@ public class RegisterActivity extends AppCompatActivity {
             userMap.put("lastName", lastName);
             userMap.put("password", password);
             userMap.put("role", selectedRole.name());
+            userMap.put("profileImageUri", "");
 
             db.collection("users")
                     .document(email)

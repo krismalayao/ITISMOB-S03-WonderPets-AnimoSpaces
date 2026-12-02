@@ -18,12 +18,18 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.ui.auth.LoginActivity;
 import com.itismob.s03.wonder.pets.animospaces.util.BottomNavHelper;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -36,7 +42,6 @@ public class ProfileActivity extends AppCompatActivity {
     private EditText etEmail;
     private EditText etId;
     private ImageView ivProfileAvatar;
-    private MaterialButton btnSaveProfile;
     private ActivityResultLauncher<Intent> imagePickerLauncher;
 
     @Override
@@ -66,7 +71,7 @@ public class ProfileActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.et_profile_email);
         etId = findViewById(R.id.et_profile_id);
         ivProfileAvatar = findViewById(R.id.iv_profile_avatar);
-        btnSaveProfile = findViewById(R.id.btn_save_profile);
+        MaterialButton btnSaveProfile = findViewById(R.id.btn_save_profile);
 
         imagePickerLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
@@ -79,9 +84,13 @@ public class ProfileActivity extends AppCompatActivity {
                             } catch (Exception ignored) {}
                             UserManager.getInstance().setProfileImageUri(imageUri.toString());
                             if (ivProfileAvatar != null) {
-                                ivProfileAvatar.setImageURI(imageUri);
+                                Glide.with(this)
+                                        .load(imageUri)
+                                        .placeholder(R.drawable.ic_user_avatar)
+                                        .error(R.drawable.ic_user_avatar)
+                                        .into(ivProfileAvatar);
                             }
-                            Toast.makeText(this, "Profile picture updated!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Profile picture uploaded!", Toast.LENGTH_SHORT).show();
                         }
                     }
                 }
@@ -123,6 +132,9 @@ public class ProfileActivity extends AppCompatActivity {
                     user.setSession(firstName, lastName, id, email, role);
                 }
 
+                // Sync text profile data to Firestore (without image upload/cloud costs)
+                syncProfileDataToFirestore(email, user.getFirstName(), user.getLastName(), id, role != null ? role.name() : "REGULAR_STUDENT");
+
                 Toast.makeText(this, "Profile changes saved successfully!", Toast.LENGTH_SHORT).show();
                 finish();
             });
@@ -142,6 +154,20 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         BottomNavHelper.setupBottomNav(this, 3); // Highlight Profile Tab (Index 3)
+    }
+
+    private void syncProfileDataToFirestore(String email, String firstName, String lastName, String idNumber, String role) {
+        if (email == null || email.isEmpty()) return;
+        Map<String, Object> map = new HashMap<>();
+        map.put("firstName", firstName);
+        map.put("lastName", lastName);
+        map.put("email", email);
+        map.put("idNumber", idNumber);
+        map.put("role", role);
+
+        FirebaseFirestore.getInstance().collection("users")
+                .document(email)
+                .set(map, SetOptions.merge());
     }
 
     @Override
@@ -178,11 +204,11 @@ public class ProfileActivity extends AppCompatActivity {
         if (ivProfileAvatar != null) {
             String uriStr = user.getProfileImageUri();
             if (uriStr != null && !uriStr.isEmpty()) {
-                try {
-                    ivProfileAvatar.setImageURI(Uri.parse(uriStr));
-                } catch (Exception e) {
-                    ivProfileAvatar.setImageResource(R.drawable.ic_user_avatar);
-                }
+                Glide.with(this)
+                        .load(Uri.parse(uriStr))
+                        .placeholder(R.drawable.ic_user_avatar)
+                        .error(R.drawable.ic_user_avatar)
+                        .into(ivProfileAvatar);
             } else {
                 ivProfileAvatar.setImageResource(R.drawable.ic_user_avatar);
             }

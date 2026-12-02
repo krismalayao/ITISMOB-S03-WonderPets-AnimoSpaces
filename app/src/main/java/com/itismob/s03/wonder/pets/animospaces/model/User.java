@@ -7,18 +7,24 @@ public class User {
     private String lastName;
     private String password;
     private String role;
+    private String profileImageUri;
 
     public User() {
         // Required for Firestore
     }
 
     public User(String email, String idNumber, String firstName, String lastName, String password, String role) {
+        this(email, idNumber, firstName, lastName, password, role, "");
+    }
+
+    public User(String email, String idNumber, String firstName, String lastName, String password, String role, String profileImageUri) {
         this.email = email;
         this.idNumber = idNumber;
         this.firstName = firstName;
         this.lastName = lastName;
         this.password = password;
         this.role = role;
+        this.profileImageUri = profileImageUri;
     }
 
     public String getEmail() {
@@ -67,5 +73,13 @@ public class User {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getProfileImageUri() {
+        return profileImageUri;
+    }
+
+    public void setProfileImageUri(String profileImageUri) {
+        this.profileImageUri = profileImageUri;
     }
 }
