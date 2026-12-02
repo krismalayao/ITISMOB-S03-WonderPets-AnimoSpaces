@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.model.Building;
 import com.itismob.s03.wonder.pets.animospaces.model.Campus;
 import com.itismob.s03.wonder.pets.animospaces.model.Room;
@@ -64,7 +65,8 @@ public class CampusRepository {
                 14.564450179680232, 120.99379936811474,
                 generateFloorList(3),
                 "Historic flagship building featuring central administrative offices, chapel, and classical lecture rooms.",
-                "Administrative / Academic"
+                "Administrative / Academic",
+                R.drawable.img_lasalle
         );
 
         Building stJoseph = new Building(
@@ -73,6 +75,7 @@ public class CampusRepository {
                 generateFloorList(3),
                 "Academic building housing science classrooms, psychology laboratories, and department suites.",
                 "Academic / Lab"
+                , R.drawable.img_st_joseph
         );
 
         Building henrySy = new Building(
@@ -81,6 +84,7 @@ public class CampusRepository {
                 generateFloorList(15),
                 "Central Learning Commons, university library, innovation spaces, research centers, and executive offices.",
                 "Library / Academic"
+                , R.drawable.img_henry_sy
         );
 
         Building yuchengco = new Building(
@@ -89,6 +93,7 @@ public class CampusRepository {
                 generateFloorList(9),
                 "Rizal Auditorium, College of Liberal Arts classrooms, museum, and executive conference suites.",
                 "Auditorium / Academic"
+                , R.drawable.img_yuchengco
         );
 
         Building miguel = new Building(
@@ -97,6 +102,7 @@ public class CampusRepository {
                 generateFloorList(4),
                 "Humanities classrooms, student organization hubs, and faculty consultation offices.",
                 "Academic"
+                , R.drawable.img_miguel
         );
 
         Building velasco = new Building(
@@ -105,6 +111,7 @@ public class CampusRepository {
                 generateFloorList(5),
                 "Gokongwei College of Engineering (GCOE) building with engineering laboratories, workshops, and classrooms.",
                 "Engineering Lab"
+                , R.drawable.img_velasco
         );
 
         Building gokongwei = new Building(
@@ -113,6 +120,7 @@ public class CampusRepository {
                 generateFloorList(4),
                 "College of Computer Studies (CCS) headquarters, advanced computer laboratories, and research centers.",
                 "Laboratory / Academic"
+                , R.drawable.img_gokongwei
         );
 
         Building mutienMarie = new Building(
@@ -121,6 +129,7 @@ public class CampusRepository {
                 generateFloorList(12),
                 "Modern multi-storey facility featuring state-of-the-art interactive classrooms, offices, and study spaces.",
                 "Academic"
+                , R.drawable.img_mutien
         );
 
         Building andrew = new Building(
@@ -129,6 +138,7 @@ public class CampusRepository {
                 generateFloorList(20),
                 "20-storey multi-purpose academic and administrative building housing high-capacity classrooms and multi-media halls.",
                 "Academic"
+                , R.drawable.img_andrew
         );
 
         Building razon = new Building(
@@ -137,6 +147,7 @@ public class CampusRepository {
                 generateFloorList(10),
                 "10-storey sports facility featuring basketball courts, Olympic pool, martial arts gym, and athletic training centers.",
                 "Sports Complex"
+                , R.drawable.img_razon
         );
 
         buildings.addAll(Arrays.asList(
