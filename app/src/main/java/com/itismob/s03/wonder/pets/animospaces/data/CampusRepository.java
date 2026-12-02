@@ -24,6 +24,7 @@ public class CampusRepository {
     private static CampusRepository instance;
     private final List<Building> buildings = new ArrayList<>();
     private final List<Room> rooms = new ArrayList<>();
+    private static boolean hasLoadedFromFirestore = false;
 
     public interface OnDataLoadedListener {
         void onDataLoaded();
@@ -160,10 +161,13 @@ public class CampusRepository {
     }
 
     private void fetchRoomsFromFirestore() {
+        if (hasLoadedFromFirestore) return;
+
         FirebaseFirestore.getInstance().collection("venue_status")
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     if (queryDocumentSnapshots != null && !queryDocumentSnapshots.isEmpty()) {
+                        hasLoadedFromFirestore = true;
                         new Thread(() -> {
                             Map<String, Room> roomMap = new HashMap<>();
                             int index = 0;
