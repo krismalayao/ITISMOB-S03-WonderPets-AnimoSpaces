@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -72,9 +73,9 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
                 holder.btnReserve.setEnabled(true);
                 holder.btnReserve.setAlpha(1.0f);
             } else {
-                holder.btnReserve.setText("View Only (Student)");
-                holder.btnReserve.setEnabled(true); // Allow click to show RBAC policy dialog
-                holder.btnReserve.setAlpha(0.7f);
+                holder.btnReserve.setText("Restricted");
+                holder.btnReserve.setEnabled(true);
+                holder.btnReserve.setAlpha(0.6f);
             }
         } else {
             holder.tvStatus.setText(R.string.status_reserved);
@@ -86,6 +87,10 @@ public class RoomAdapter extends RecyclerView.Adapter<RoomAdapter.RoomViewHolder
         }
 
         holder.btnReserve.setOnClickListener(v -> {
+            if (!canUserBook) {
+                Toast.makeText(v.getContext(), "Regular students are not allowed to select or reserve rooms.", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (reserveClickListener != null && room.isAvailable()) {
                 reserveClickListener.onReserveClick(room);
             }
