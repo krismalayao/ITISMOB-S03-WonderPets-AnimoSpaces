@@ -12,6 +12,12 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
@@ -421,12 +427,56 @@ public class MainActivity extends AppCompatActivity {
         EditText etAttendees = view.findViewById(R.id.et_attendees);
         MaterialButton btnSubmit = view.findViewById(R.id.btn_submit_request);
 
-        if (prefillDate != null && !prefillDate.isEmpty()) {
-            etDate.setText(prefillDate);
-        }
-        if (prefillTime != null && !prefillTime.isEmpty()) {
-            etTimeSlot.setText(prefillTime);
-        }
+        // Date Picker with past-date blocking
+        Calendar calendar = Calendar.getInstance();
+        etDate.setFocusable(false);
+        etDate.setClickable(true);
+        etDate.setOnClickListener(v -> {
+            DatePickerDialog datePickerDialog = new DatePickerDialog(
+                    this,
+                    (view1, year, month, dayOfMonth) -> {
+                        Calendar selectedCalendar = Calendar.getInstance();
+                        selectedCalendar.set(year, month, dayOfMonth);
+                        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+                        etDate.setText(sdf.format(selectedCalendar.getTime()));
+                    },
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH)
+            );
+            datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis());
+            datePickerDialog.show();
+        });
+
+        // Time Picker in AM/PM format (Start & End Time Range)
+        etTimeSlot.setFocusable(false);
+        etTimeSlot.setClickable(true);
+        etTimeSlot.setOnClickListener(v -> {
+            Calendar currentTime = Calendar.getInstance();
+            TimePickerDialog startTimePicker = new TimePickerDialog(
+                    this,
+                    (view2, startHour, startMinute) -> {
+                        TimePickerDialog endTimePicker = new TimePickerDialog(
+                                this,
+                                (view3, endHour, endMinute) -> {
+                                    String startFormatted = formatAmPm(startHour, startMinute);
+                                    String endFormatted = formatAmPm(endHour, endMinute);
+                                    etTimeSlot.setText(startFormatted + " - " + endFormatted);
+                                },
+                                startHour,
+                                startMinute,
+                                false
+                        );
+                        endTimePicker.setTitle("Select End Time");
+                        endTimePicker.show();
+                    },
+                    currentTime.get(Calendar.HOUR_OF_DAY),
+                    currentTime.get(Calendar.MINUTE),
+                    false
+            );
+            startTimePicker.setTitle("Select Start Time");
+            startTimePicker.show();
+        });
 
         UserRole activeRole = UserManager.getInstance().getUserRole();
         tvTitle.setText("Reserve " + room.getRoomCode() + " (" + room.getBuildingName() + ")");
@@ -537,5 +587,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         dialog.show();
+    }
+
+    private String formatAmPm(int hour, int minute) {
+        String amPm = hour >= 12 ? "PM" : "AM";
+        int h = hour % 12;
+        if (h == 0) h = 12;
+        String m = minute < 10 ? "0" + minute : String.valueOf(minute);
+        return h + ":" + m + " " + amPm;
     }
 }

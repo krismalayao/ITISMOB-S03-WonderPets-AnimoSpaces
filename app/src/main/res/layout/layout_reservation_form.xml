@@ -86,7 +86,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Date (e.g. Oct 18, 2026)"
+            android:hint="Select Date"
             android:layout_marginEnd="6dp"
             app:boxStrokeColor="#005A36">
 
@@ -94,7 +94,6 @@
                 android:id="@+id/et_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Oct 18, 2026"
                 android:inputType="text" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -104,7 +103,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Time Slot"
+            android:hint="Select Time"
             android:layout_marginStart="6dp"
             app:boxStrokeColor="#005A36">
 
@@ -112,7 +111,6 @@
                 android:id="@+id/et_time_slot"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="1:00 PM - 3:00 PM"
                 android:inputType="text" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -124,7 +122,7 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Estimated Attendees"
+        android:hint="Estimated Attendees (e.g., 30, 40, 100)"
         android:layout_marginBottom="16dp"
         app:boxStrokeColor="#005A36">
 
@@ -132,7 +130,6 @@
             android:id="@+id/et_attendees"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="40"
             android:inputType="number" />
 
     </com.google.android.material.textfield.TextInputLayout>
