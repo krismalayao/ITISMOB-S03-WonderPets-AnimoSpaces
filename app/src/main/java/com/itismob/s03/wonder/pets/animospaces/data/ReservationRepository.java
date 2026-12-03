@@ -171,10 +171,12 @@ public class ReservationRepository {
     }
 
     public List<Reservation> getAllReservations() {
+        refreshAllSlotAvailabilities();
         return new ArrayList<>(reservations);
     }
 
     public List<Reservation> getReservationsForUser(String username) {
+        refreshAllSlotAvailabilities();
         List<Reservation> userRes = new ArrayList<>();
         if (username == null || username.isEmpty()) {
             return new ArrayList<>(reservations);
