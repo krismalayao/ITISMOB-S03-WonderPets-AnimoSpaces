@@ -420,7 +420,12 @@ public class ReservationRepository {
             }
 
             for (Reservation res : reservations) {
-                if (res.getStatus() == ReservationStatus.APPROVED && !isReservationPast(res)) {
+                if (isReservationPast(res)) {
+                    if (res.getStatus() == ReservationStatus.APPROVED || res.getStatus() == ReservationStatus.PENDING) {
+                        res.setStatus(ReservationStatus.COMPLETED);
+                        syncVenueStatusToFirestore(res.getRoomCode(), res.getDateString(), res.getTimeSlot(), true);
+                    }
+                } else if (res.getStatus() == ReservationStatus.APPROVED) {
                     markRoomSlotOccupied(res.getRoomCode(), res.getDateString(), res.getTimeSlot());
                 }
             }
