@@ -184,6 +184,10 @@ public class CampusRepository {
                                 }
 
                                 String courseCode = doc.getString("Course Code");
+                                boolean hasClass = courseCode != null && !courseCode.trim().isEmpty() && !courseCode.trim().equalsIgnoreCase("NONE");
+                                if (hasClass) {
+                                    isAvailable = false;
+                                }
                                 String section = doc.getString("Section");
                                 String day = doc.getString("Day");
                                 String schedule = doc.getString("Schedule");

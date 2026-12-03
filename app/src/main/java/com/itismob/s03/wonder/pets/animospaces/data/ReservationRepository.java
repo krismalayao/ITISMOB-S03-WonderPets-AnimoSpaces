@@ -1,7 +1,11 @@
 package com.itismob.s03.wonder.pets.animospaces.data;
 
 import android.content.Context;
+import android.util.Log;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.itismob.s03.wonder.pets.animospaces.model.Building;
 import com.itismob.s03.wonder.pets.animospaces.model.NotificationItem;
 import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
@@ -11,18 +15,27 @@ import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.service.NotificationHelper;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class ReservationRepository {
 
+    private static final String TAG = "ReservationRepository";
     private static ReservationRepository instance;
     private final List<Reservation> reservations = new ArrayList<>();
     private final List<NotificationItem> notifications = new ArrayList<>();
     private NotificationHelper notificationHelper;
+    private boolean hasFetchedFromFirestore = false;
 
     private ReservationRepository() {
         initSampleData();
+        fetchReservationsFromFirestore();
     }
 
     public static synchronized ReservationRepository getInstance() {
@@ -36,6 +49,66 @@ public class ReservationRepository {
         if (notificationHelper == null) {
             notificationHelper = new NotificationHelper(context);
         }
+    }
+
+    private void fetchReservationsFromFirestore() {
+        if (hasFetchedFromFirestore) return;
+        FirebaseFirestore.getInstance().collection("reservations")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (queryDocumentSnapshots != null && !queryDocumentSnapshots.isEmpty()) {
+                        hasFetchedFromFirestore = true;
+                        for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                            try {
+                                String id = doc.getString("id");
+                                if (id == null) id = doc.getId();
+                                String roomId = doc.getString("roomId");
+                                String roomCode = doc.getString("roomCode");
+                                String buildingName = doc.getString("buildingName");
+                                String requestedBy = doc.getString("requestedBy");
+                                String roleStr = doc.getString("requesterRole");
+                                UserRole requesterRole = UserRole.REGULAR_STUDENT;
+                                try {
+                                    if (roleStr != null) requesterRole = UserRole.valueOf(roleStr);
+                                } catch (Exception ignored) {}
+
+                                String eventTitle = doc.getString("eventTitle");
+                                String eventPurpose = doc.getString("eventPurpose");
+                                String dateString = doc.getString("dateString");
+                                String timeSlot = doc.getString("timeSlot");
+                                Long countLong = doc.getLong("attendeeCount");
+                                int attendeeCount = countLong != null ? countLong.intValue() : 1;
+
+                                String statusStr = doc.getString("status");
+                                ReservationStatus status = ReservationStatus.PENDING;
+                                try {
+                                    if (statusStr != null) status = ReservationStatus.valueOf(statusStr);
+                                } catch (Exception ignored) {}
+
+                                Long tsLong = doc.getLong("timestamp");
+                                long timestamp = tsLong != null ? tsLong : System.currentTimeMillis();
+
+                                Reservation res = new Reservation(
+                                        id, roomId, roomCode, buildingName,
+                                        requestedBy, requesterRole, eventTitle,
+                                        eventPurpose, dateString, timeSlot,
+                                        attendeeCount, status, timestamp
+                                );
+
+                                if (getReservationById(id) == null) {
+                                    reservations.add(0, res);
+                                }
+
+                                if (!isReservationPast(res) && status == ReservationStatus.APPROVED) {
+                                    markRoomSlotOccupied(roomCode, dateString, timeSlot);
+                                }
+                            } catch (Exception e) {
+                                Log.w(TAG, "Error parsing reservation doc", e);
+                            }
+                        }
+                    }
+                })
+                .addOnFailureListener(e -> Log.w(TAG, "Failed to load reservations from Firestore", e));
     }
 
     private void initSampleData() {
@@ -71,6 +144,9 @@ public class ReservationRepository {
         reservations.add(res1);
         reservations.add(res2);
         reservations.add(res3);
+
+        // Only approved reservations mark room slot occupied
+        markRoomSlotOccupied(res3.getRoomCode(), res3.getDateString(), res3.getTimeSlot());
 
         // Initial sample notifications
         notifications.add(new NotificationItem(
@@ -174,16 +250,203 @@ public class ReservationRepository {
         }
     }
 
+    public static boolean isTimeOverlapping(String timeRange1, String timeRange2) {
+        if (timeRange1 == null || timeRange2 == null) return false;
+        String t1 = timeRange1.trim();
+        String t2 = timeRange2.trim();
+        if (t1.equalsIgnoreCase(t2)) return true;
+
+        int[] r1 = parseTimeRange(t1);
+        int[] r2 = parseTimeRange(t2);
+        if (r1 == null || r2 == null) {
+            return t1.equalsIgnoreCase(t2);
+        }
+        return (r1[0] < r2[1]) && (r1[1] > r2[0]);
+    }
+
+    private static int[] parseTimeRange(String rangeStr) {
+        if (rangeStr == null) return null;
+        String[] parts = rangeStr.split("-");
+        if (parts.length < 2) return null;
+        int start = parseSingleTime(parts[0]);
+        int end = parseSingleTime(parts[1]);
+        if (start < 0 || end < 0) return null;
+        if (end <= start) end += 12 * 60;
+        return new int[]{start, end};
+    }
+
+    private static int parseSingleTime(String timeStr) {
+        if (timeStr == null) return -1;
+        String clean = timeStr.trim().toUpperCase();
+        boolean isPM = clean.contains("PM");
+        boolean isAM = clean.contains("AM");
+        clean = clean.replace("AM", "").replace("PM", "").trim();
+
+        if (clean.contains(":")) {
+            String[] timeParts = clean.split(":");
+            try {
+                int hour = Integer.parseInt(timeParts[0].trim());
+                int minutes = timeParts.length > 1 ? Integer.parseInt(timeParts[1].trim()) : 0;
+                if (isPM && hour < 12) hour += 12;
+                if (isAM && hour == 12) hour = 0;
+                return hour * 60 + minutes;
+            } catch (Exception e) {
+                return -1;
+            }
+        }
+
+        try {
+            int val = Integer.parseInt(clean);
+            int hour = val / 100;
+            int minutes = val % 100;
+            if (isPM && hour < 12) hour += 12;
+            if (isAM && hour == 12) hour = 0;
+            return hour * 60 + minutes;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public Reservation findConflictingReservation(String roomCode, String dateString, String timeSlot) {
+        if (roomCode == null || timeSlot == null) return null;
+        for (Reservation r : reservations) {
+            if (r.getRoomCode() != null && r.getRoomCode().trim().equalsIgnoreCase(roomCode.trim())) {
+                if (!isReservationPast(r) && r.getStatus() == ReservationStatus.APPROVED) {
+                    if (isDayMatching(r.getDateString(), dateString)) {
+                        if (isTimeOverlapping(r.getTimeSlot(), timeSlot)) {
+                            return r;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    public static boolean isReservationPast(Reservation r) {
+        if (r == null) return false;
+        if (r.getStatus() == ReservationStatus.REJECTED || r.getStatus() == ReservationStatus.CANCELLED) {
+            return true;
+        }
+        String dateStr = r.getDateString();
+        if (dateStr == null || dateStr.trim().isEmpty()) return false;
+
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+            Date date = sdf.parse(dateStr.trim());
+            if (date != null) {
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(date);
+                cal.set(Calendar.HOUR_OF_DAY, 23);
+                cal.set(Calendar.MINUTE, 59);
+                cal.set(Calendar.SECOND, 59);
+
+                if (System.currentTimeMillis() > cal.getTimeInMillis()) {
+                    if (r.getStatus() == ReservationStatus.APPROVED || r.getStatus() == ReservationStatus.PENDING) {
+                        r.setStatus(ReservationStatus.COMPLETED);
+                    }
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        return false;
+    }
+
+    public static String getDayOfWeekFromDateString(String dateStr) {
+        if (dateStr == null || dateStr.trim().isEmpty()) return "";
+        String clean = dateStr.trim();
+        String lower = clean.toLowerCase();
+        if (lower.contains("monday")) return "Monday";
+        if (lower.contains("tuesday")) return "Tuesday";
+        if (lower.contains("wednesday")) return "Wednesday";
+        if (lower.contains("thursday")) return "Thursday";
+        if (lower.contains("friday")) return "Friday";
+        if (lower.contains("saturday")) return "Saturday";
+        if (lower.contains("sunday")) return "Sunday";
+
+        String[] formats = new String[]{
+                "MMM dd, yyyy", "MMMM dd, yyyy", "MMM d, yyyy", "MMMM d, yyyy",
+                "yyyy-MM-dd", "MM/dd/yyyy", "dd/MM/yyyy"
+        };
+
+        for (String fmt : formats) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat(fmt, Locale.US);
+                Date d = sdf.parse(clean);
+                if (d != null) {
+                    SimpleDateFormat dayFormat = new SimpleDateFormat("EEEE", Locale.US);
+                    return dayFormat.format(d);
+                }
+            } catch (Exception ignored) {}
+        }
+        return "";
+    }
+
+    public static boolean isDayMatching(String slotDay, String reservationDate) {
+        if (slotDay == null || slotDay.trim().isEmpty() || slotDay.trim().equalsIgnoreCase("NONE")) {
+            return true;
+        }
+        if (reservationDate == null || reservationDate.trim().isEmpty()) {
+            return true;
+        }
+        String dayFromDate = getDayOfWeekFromDateString(reservationDate);
+        if (dayFromDate.isEmpty()) {
+            return true;
+        }
+        return slotDay.trim().equalsIgnoreCase(dayFromDate.trim());
+    }
+
+    public void refreshAllSlotAvailabilities() {
+        try {
+            for (Building b : CampusRepository.getInstance().getAllBuildings()) {
+                for (Room r : CampusRepository.getInstance().getRoomsForBuilding(b.getId())) {
+                    boolean anyAvailable = false;
+                    for (ScheduleSlot s : r.getScheduleSlots()) {
+                        boolean hasClass = s.getCourseCode() != null 
+                                && !s.getCourseCode().trim().isEmpty() 
+                                && !s.getCourseCode().trim().equalsIgnoreCase("NONE");
+                        if (hasClass) {
+                            s.setAvailable(false);
+                        } else {
+                            s.setAvailable(true);
+                        }
+                        if (s.isAvailable()) {
+                            anyAvailable = true;
+                        }
+                    }
+                    r.setAvailable(anyAvailable);
+                }
+            }
+
+            for (Reservation res : reservations) {
+                if (res.getStatus() == ReservationStatus.APPROVED && !isReservationPast(res)) {
+                    markRoomSlotOccupied(res.getRoomCode(), res.getDateString(), res.getTimeSlot());
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
     public void markRoomSlotOccupied(String roomCode, String timeSlot) {
+        markRoomSlotOccupied(roomCode, null, timeSlot);
+    }
+
+    public void markRoomSlotOccupied(String roomCode, String dateString, String timeSlot) {
+        if (roomCode == null || timeSlot == null) return;
         try {
             for (Building b : CampusRepository.getInstance().getAllBuildings()) {
                 for (Room r : CampusRepository.getInstance().getRoomsForBuilding(b.getId())) {
                     if (r.getRoomCode().equalsIgnoreCase(roomCode)) {
+                        boolean anyAvailable = false;
                         for (ScheduleSlot s : r.getScheduleSlots()) {
-                            if (timeSlot != null && s.getSchedule() != null && s.getSchedule().equalsIgnoreCase(timeSlot)) {
+                            if (isDayMatching(s.getDay(), dateString) && s.getSchedule() != null && isTimeOverlapping(s.getSchedule(), timeSlot)) {
                                 s.setAvailable(false);
                             }
+                            if (s.isAvailable()) {
+                                anyAvailable = true;
+                            }
                         }
+                        r.setAvailable(anyAvailable);
                     }
                 }
             }
@@ -191,7 +454,7 @@ public class ReservationRepository {
     }
 
     public Reservation submitReservation(Room room, String requestedBy, UserRole role, String eventTitle, String eventPurpose, String dateString, String timeSlot, int attendees) {
-        String resId = "res_" + (System.currentTimeMillis() % 10000);
+        String resId = "res_" + (System.currentTimeMillis() % 100000);
         Reservation newRes = new Reservation(
                 resId, room.getId(), room.getRoomCode(), room.getBuildingName(),
                 requestedBy, role, eventTitle, eventPurpose, dateString, timeSlot,
@@ -199,7 +462,11 @@ public class ReservationRepository {
         );
 
         reservations.add(0, newRes);
-        markRoomSlotOccupied(room.getRoomCode(), timeSlot);
+
+        // Sync reservation to Firestore as PENDING (awaiting Admin approval)
+        syncReservationToFirestore(newRes);
+
+        // Note: Slot is NOT marked occupied until Admin approves!
 
         NotificationItem notif = new NotificationItem(
                 "notif_" + System.currentTimeMillis(),
@@ -223,11 +490,81 @@ public class ReservationRepository {
         return newRes;
     }
 
+    private void syncReservationToFirestore(Reservation r) {
+        if (r == null) return;
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", r.getId());
+        map.put("roomId", r.getRoomId());
+        map.put("roomCode", r.getRoomCode());
+        map.put("buildingName", r.getBuildingName());
+        map.put("requestedBy", r.getRequestedBy());
+        map.put("requesterRole", r.getRequesterRole() != null ? r.getRequesterRole().name() : "REGULAR_STUDENT");
+        map.put("eventTitle", r.getEventTitle());
+        map.put("eventPurpose", r.getEventPurpose());
+        map.put("dateString", r.getDateString());
+        map.put("timeSlot", r.getTimeSlot());
+        map.put("attendeeCount", r.getAttendeeCount());
+        map.put("status", r.getStatus() != null ? r.getStatus().name() : "PENDING");
+        map.put("timestamp", r.getTimestamp());
+        if (r.getRejectionReason() != null) {
+            map.put("rejectionReason", r.getRejectionReason());
+        }
+
+        FirebaseFirestore.getInstance().collection("reservations")
+                .document(r.getId())
+                .set(map, SetOptions.merge())
+                .addOnFailureListener(e -> Log.w(TAG, "Failed to sync reservation " + r.getId() + " to Firestore", e));
+    }
+
+    private void syncVenueStatusToFirestore(String roomCode, String dateString, String timeSlot, boolean isAvailable) {
+        if (roomCode == null) return;
+        String cleanRoomCode = roomCode.trim();
+
+        FirebaseFirestore.getInstance().collection("venue_status")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (queryDocumentSnapshots != null && !queryDocumentSnapshots.isEmpty()) {
+                        for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                            String docRoom = doc.getString("Room");
+                            if (docRoom != null && docRoom.trim().equalsIgnoreCase(cleanRoomCode)) {
+                                String docDay = doc.getString("Day");
+                                boolean dayMatches = isDayMatching(docDay, dateString);
+
+                                String schedule = doc.getString("Schedule");
+                                boolean timeMatches = (schedule == null || schedule.trim().isEmpty() 
+                                        || schedule.trim().equalsIgnoreCase("NONE") 
+                                        || (timeSlot != null && isTimeOverlapping(schedule, timeSlot)));
+
+                                Log.d(TAG, "Checking venue_status doc " + doc.getId() + " Room=" + docRoom + " Day=" + docDay + " Schedule=" + schedule 
+                                        + " | dayMatches=" + dayMatches + " timeMatches=" + timeMatches);
+
+                                if (dayMatches && timeMatches) {
+                                    Map<String, Object> updates = new HashMap<>();
+                                    String availStr = isAvailable ? "TRUE" : "FALSE";
+                                    updates.put("Available", availStr);
+                                    updates.put("isAvailable", isAvailable);
+                                    doc.getReference().set(updates, SetOptions.merge())
+                                            .addOnSuccessListener(aVoid -> Log.d(TAG, "Successfully updated venue_status doc " + doc.getId() + " Available=" + availStr))
+                                            .addOnFailureListener(e -> Log.w(TAG, "Error updating doc " + doc.getId(), e));
+                                }
+                            }
+                        }
+                    }
+                })
+                .addOnFailureListener(e -> Log.w(TAG, "Failed to update venue_status for " + roomCode, e));
+    }
+
     public void approveReservation(String reservationId) {
         for (Reservation r : reservations) {
             if (r.getId().equalsIgnoreCase(reservationId)) {
                 r.setStatus(ReservationStatus.APPROVED);
-                markRoomSlotOccupied(r.getRoomCode(), r.getTimeSlot());
+                markRoomSlotOccupied(r.getRoomCode(), r.getDateString(), r.getTimeSlot());
+
+                // Sync status update to Firestore
+                syncReservationToFirestore(r);
+
+                // Update venue status in Firestore for overlapping slots
+                syncVenueStatusToFirestore(r.getRoomCode(), r.getDateString(), r.getTimeSlot(), false);
 
                 // Add Approval Notification
                 NotificationItem notif = new NotificationItem(
@@ -259,6 +596,12 @@ public class ReservationRepository {
                 r.setStatus(ReservationStatus.REJECTED);
                 r.setRejectionReason(reason);
 
+                // Sync status update to Firestore
+                syncReservationToFirestore(r);
+
+                // Update venue status in Firestore back to Available
+                syncVenueStatusToFirestore(r.getRoomCode(), r.getDateString(), r.getTimeSlot(), true);
+
                 // Add Rejection Notification
                 NotificationItem notif = new NotificationItem(
                         "notif_" + System.currentTimeMillis(),
@@ -286,16 +629,28 @@ public class ReservationRepository {
     public void deleteReservation(String reservationId) {
         for (int i = 0; i < reservations.size(); i++) {
             if (reservations.get(i).getId().equalsIgnoreCase(reservationId)) {
+                Reservation r = reservations.get(i);
+                syncVenueStatusToFirestore(r.getRoomCode(), r.getDateString(), r.getTimeSlot(), true);
                 reservations.remove(i);
                 break;
             }
         }
+        FirebaseFirestore.getInstance().collection("reservations")
+                .document(reservationId)
+                .delete();
     }
 
     public void cancelReservation(String reservationId) {
         for (Reservation r : reservations) {
             if (r.getId().equalsIgnoreCase(reservationId)) {
                 r.setStatus(ReservationStatus.CANCELLED);
+
+                // Sync status update to Firestore
+                syncReservationToFirestore(r);
+
+                // Update venue status in Firestore back to Available
+                syncVenueStatusToFirestore(r.getRoomCode(), r.getDateString(), r.getTimeSlot(), true);
+
                 NotificationItem notif = new NotificationItem(
                         "notif_" + System.currentTimeMillis(),
                         "Reservation Cancelled",

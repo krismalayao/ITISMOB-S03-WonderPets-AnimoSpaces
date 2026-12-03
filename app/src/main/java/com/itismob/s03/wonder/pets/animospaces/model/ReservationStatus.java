@@ -4,7 +4,8 @@ public enum ReservationStatus {
     PENDING("Pending Approval", "#D97706", "#FEF3C7"),
     APPROVED("Approved", "#15803D", "#DCFCE7"),
     REJECTED("Rejected", "#B91C1C", "#FEE2E2"),
-    CANCELLED("Cancelled", "#6B7280", "#F3F4F6");
+    CANCELLED("Cancelled", "#6B7280", "#F3F4F6"),
+    COMPLETED("Completed", "#2563EB", "#DBEAFE");
 
     private final String label;
     private final String textColorHex;

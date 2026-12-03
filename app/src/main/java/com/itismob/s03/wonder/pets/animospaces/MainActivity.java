@@ -17,6 +17,7 @@ import android.app.TimePickerDialog;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.Locale;
 
 import androidx.activity.EdgeToEdge;
@@ -39,6 +40,8 @@ import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.map.MapboxManager;
 import com.itismob.s03.wonder.pets.animospaces.model.Building;
 import com.itismob.s03.wonder.pets.animospaces.model.Campus;
+import com.itismob.s03.wonder.pets.animospaces.model.Reservation;
+import com.itismob.s03.wonder.pets.animospaces.model.ReservationStatus;
 import com.itismob.s03.wonder.pets.animospaces.model.Room;
 import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
@@ -482,6 +485,13 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setText("Reserve " + room.getRoomCode() + " (" + room.getBuildingName() + ")");
         tvRoleBadge.setText("Submitting as: " + UserManager.getInstance().getName() + " (" + (activeRole != null ? activeRole.getDisplayName() : "Org/Faculty") + ")");
 
+        if (prefillDate != null && !prefillDate.isEmpty()) {
+            etDate.setText(resolveToCalendarDate(prefillDate));
+        }
+        if (prefillTime != null && !prefillTime.isEmpty()) {
+            etTimeSlot.setText(convert24hRangeToAmPm(prefillTime));
+        }
+
         btnSubmit.setOnClickListener(v -> {
             String title = etTitle.getText().toString().trim();
             String purpose = etPurpose.getText().toString().trim();
@@ -494,6 +504,12 @@ public class MainActivity extends AppCompatActivity {
 
             if (title.isEmpty() || purpose.isEmpty()) {
                 Toast.makeText(this, "Please enter event title and purpose.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Reservation conflict = reservationRepository.findConflictingReservation(room.getRoomCode(), date, time);
+            if (conflict != null) {
+                Toast.makeText(this, "⚠️ Schedule Conflict! " + room.getRoomCode() + " is already reserved (" + conflict.getTimeSlot() + ") for \"" + conflict.getEventTitle() + "\". Please select a non-overlapping time.", Toast.LENGTH_LONG).show();
                 return;
             }
 
@@ -533,6 +549,10 @@ public class MainActivity extends AppCompatActivity {
         rvSlots.setLayoutManager(new LinearLayoutManager(this));
         ScheduleSlotAdapter slotAdapter = new ScheduleSlotAdapter();
         rvSlots.setAdapter(slotAdapter);
+
+        // Ensure room schedule reflects ONLY APPROVED non-expired reservations
+        ReservationRepository.getInstance().refreshAllSlotAvailabilities();
+
         slotAdapter.setSlots(room.getScheduleSlots());
 
         ChipGroup chipGroupDay = dialogView.findViewById(R.id.chip_group_day_filter);
@@ -571,7 +591,7 @@ public class MainActivity extends AppCompatActivity {
                 for (int i = 0; i < selected.size(); i++) {
                     ScheduleSlot s = selected.get(i);
                     if (i == 0) {
-                        dateBuilder.append(s.getDay() != null && !s.getDay().equalsIgnoreCase("NONE") ? s.getDay() : "Oct 15, 2026");
+                        dateBuilder.append(s.getDateFormatted());
                     }
                     timeBuilder.append(s.getSchedule());
                     if (i < selected.size() - 1) {
@@ -595,5 +615,67 @@ public class MainActivity extends AppCompatActivity {
         if (h == 0) h = 12;
         String m = minute < 10 ? "0" + minute : String.valueOf(minute);
         return h + ":" + m + " " + amPm;
+    }
+
+    public static String convert24hRangeToAmPm(String timeRange) {
+        if (timeRange == null || timeRange.trim().isEmpty()) return "";
+        String[] parts = timeRange.split("-");
+        if (parts.length < 2) return timeRange;
+        String startStr = formatSingle24ToAmPm(parts[0].trim());
+        String endStr = formatSingle24ToAmPm(parts[1].trim());
+        if (startStr.isEmpty() || endStr.isEmpty()) return timeRange;
+        return startStr + " - " + endStr;
+    }
+
+    private static String formatSingle24ToAmPm(String raw) {
+        if (raw == null || raw.isEmpty()) return "";
+        if (raw.contains(":")) return raw;
+        try {
+            int val = Integer.parseInt(raw.trim());
+            int hour = val / 100;
+            int minute = val % 100;
+            String amPm = hour >= 12 ? "PM" : "AM";
+            int h = hour % 12;
+            if (h == 0) h = 12;
+            String m = minute < 10 ? "0" + minute : String.valueOf(minute);
+            return h + ":" + m + " " + amPm;
+        } catch (Exception e) {
+            return raw;
+        }
+    }
+
+    public static String resolveToCalendarDate(String inputDateOrDay) {
+        if (inputDateOrDay == null || inputDateOrDay.trim().isEmpty() || inputDateOrDay.equalsIgnoreCase("NONE")) {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+            return sdf.format(new Date());
+        }
+        String clean = inputDateOrDay.trim();
+        if (clean.matches(".*\\d{4}.*")) {
+            return clean;
+        }
+
+        try {
+            Calendar cal = Calendar.getInstance();
+            int targetDayOfWeek = -1;
+            String d = clean.toLowerCase();
+            if (d.contains("monday")) targetDayOfWeek = Calendar.MONDAY;
+            else if (d.contains("tuesday")) targetDayOfWeek = Calendar.TUESDAY;
+            else if (d.contains("wednesday")) targetDayOfWeek = Calendar.WEDNESDAY;
+            else if (d.contains("thursday")) targetDayOfWeek = Calendar.THURSDAY;
+            else if (d.contains("friday")) targetDayOfWeek = Calendar.FRIDAY;
+            else if (d.contains("saturday")) targetDayOfWeek = Calendar.SATURDAY;
+            else if (d.contains("sunday")) targetDayOfWeek = Calendar.SUNDAY;
+
+            if (targetDayOfWeek != -1) {
+                int currentDayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+                int daysToAdd = (targetDayOfWeek - currentDayOfWeek + 7) % 7;
+                if (daysToAdd == 0) daysToAdd = 7;
+                cal.add(Calendar.DAY_OF_YEAR, daysToAdd);
+            }
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+            return sdf.format(cal.getTime());
+        } catch (Exception e) {
+            return clean;
+        }
     }
 }

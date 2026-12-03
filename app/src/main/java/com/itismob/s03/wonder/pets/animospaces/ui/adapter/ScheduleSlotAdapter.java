@@ -101,7 +101,14 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
             holder.tvStatus.setText("🟢 Available");
             holder.tvStatus.setTextColor(Color.parseColor("#15803D"));
         } else {
-            holder.tvStatus.setText("🔴 Occupied / Reserved");
+            boolean hasClass = slot.getCourseCode() != null 
+                    && !slot.getCourseCode().trim().isEmpty() 
+                    && !slot.getCourseCode().trim().equalsIgnoreCase("NONE");
+            if (hasClass) {
+                holder.tvStatus.setText("🔴 Class Scheduled");
+            } else {
+                holder.tvStatus.setText("🔴 Reserved");
+            }
             holder.tvStatus.setTextColor(Color.parseColor("#B91C1C"));
         }
 
