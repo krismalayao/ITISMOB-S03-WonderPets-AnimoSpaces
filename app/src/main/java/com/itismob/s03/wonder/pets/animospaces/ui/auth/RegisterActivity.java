@@ -21,6 +21,7 @@ import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.ui.home.HomeActivity;
+import com.itismob.s03.wonder.pets.animospaces.util.PasswordUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -95,7 +96,7 @@ public class RegisterActivity extends AppCompatActivity {
             userMap.put("idNumber", idNumber);
             userMap.put("firstName", firstName);
             userMap.put("lastName", lastName);
-            userMap.put("password", password);
+            userMap.put("password", PasswordUtils.hashPassword(password));
             userMap.put("role", selectedRole.name());
             userMap.put("profileImageUri", "");
 

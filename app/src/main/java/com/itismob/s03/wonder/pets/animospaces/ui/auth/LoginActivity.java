@@ -29,6 +29,7 @@ import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.UserRole;
 import com.itismob.s03.wonder.pets.animospaces.ui.home.HomeActivity;
+import com.itismob.s03.wonder.pets.animospaces.util.PasswordUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -84,7 +85,7 @@ public class LoginActivity extends AppCompatActivity {
                         if (documentSnapshot.exists()) {
                             String dbPassword = documentSnapshot.getString("password");
                             String authProvider = documentSnapshot.getString("authProvider");
-                            if ("google".equals(authProvider) || (dbPassword != null && dbPassword.equals(password))) {
+                            if ("google".equals(authProvider) || (dbPassword != null && (dbPassword.equals(PasswordUtils.hashPassword(password)) || dbPassword.equals(password)))) {
                                 String firstName = documentSnapshot.getString("firstName");
                                 String lastName = documentSnapshot.getString("lastName");
                                 String idNumber = documentSnapshot.getString("idNumber");
@@ -138,7 +139,7 @@ public class LoginActivity extends AppCompatActivity {
     private void launchGoogleSignIn() {
         try {
             GetSignInWithGoogleOption signInWithGoogleOption = new GetSignInWithGoogleOption.Builder(
-                    "298428886461-r6j7aif0o20q96n3est7nnpe2511umjl.apps.googleusercontent.com"
+                    "628835621833-7cb26eamf404dh0re2qi4r6qq8a7uk3t.apps.googleusercontent.com"
             ).build();
 
             GetCredentialRequest request = new GetCredentialRequest.Builder()
