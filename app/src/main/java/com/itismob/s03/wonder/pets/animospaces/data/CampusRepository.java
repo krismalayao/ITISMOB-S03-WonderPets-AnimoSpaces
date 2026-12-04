@@ -161,11 +161,12 @@ public class CampusRepository {
     }
 
     private void fetchRoomsFromFirestore() {
-        if (hasLoadedFromFirestore) return;
-
         FirebaseFirestore.getInstance().collection("venue_status")
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
+                .addSnapshotListener((queryDocumentSnapshots, e) -> {
+                    if (e != null) {
+                        Log.w("CampusRepository", "Listen failed.", e);
+                        return;
+                    }
                     if (queryDocumentSnapshots != null && !queryDocumentSnapshots.isEmpty()) {
                         hasLoadedFromFirestore = true;
                         new Thread(() -> {
@@ -259,7 +260,8 @@ public class CampusRepository {
                                 new Handler(Looper.getMainLooper()).post(() -> {
                                     rooms.clear();
                                     rooms.addAll(firestoreRooms);
-                                    Log.d("CampusRepository", "Loaded " + firestoreRooms.size() + " unique rooms and updated building floors from Firestore.");
+                                    ReservationRepository.getInstance().refreshAllSlotAvailabilities();
+                                    Log.d("CampusRepository", "Real-time sync: Loaded " + firestoreRooms.size() + " rooms from Firestore.");
                                     if (dataLoadedListener != null) {
                                         dataLoadedListener.onDataLoaded();
                                     }
@@ -267,9 +269,6 @@ public class CampusRepository {
                             }
                         }).start();
                     }
-                })
-                .addOnFailureListener(e -> {
-                    Log.w("CampusRepository", "Failed to fetch venue_status from Firestore", e);
                 });
     }
 
