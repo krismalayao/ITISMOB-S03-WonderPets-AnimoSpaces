@@ -17,108 +17,140 @@
 
         <!-- Animo Spaces Modern Architectural Emblem -->
         <ImageView
-            android:layout_width="100dp"
-            android:layout_height="100dp"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             android:src="@drawable/ic_animo_spaces_logo"
             android:contentDescription="Animo Spaces Logo"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="ANIMO SPACES"
-            android:textSize="26sp"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.08"
             android:textColor="#005A36"
-            android:layout_marginBottom="32dp" />
+            android:layout_marginBottom="24dp" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Create your account"
-            android:textSize="22sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-medium"
-            android:textColor="#005A36"
+            android:textColor="#1F2937"
             android:layout_marginBottom="20dp" />
 
-        <!-- First Name Input -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        <!-- First Name & Last Name (Side by Side) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="First Name"
-            android:layout_marginBottom="12dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxStrokeColor="#005A36">
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/et_reg_first_name"
-                android:layout_width="match_parent"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:inputType="textPersonName" />
+                android:layout_weight="1"
+                android:hint="First Name"
+                android:layout_marginEnd="6dp"
+                app:boxBackgroundColor="#F3F4F6"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:boxStrokeWidth="0dp"
+                app:boxStrokeWidthFocused="1dp"
+                app:boxStrokeColor="#005A36"
+                app:hintTextColor="#005A36">
 
-        </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_reg_first_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:inputType="textPersonName"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:textColor="#1F2937"
+                    android:textSize="15sp" />
 
-        <!-- Last Name Input -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Last Name"
-            android:layout_marginBottom="12dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxStrokeColor="#005A36">
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/et_reg_last_name"
-                android:layout_width="match_parent"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:inputType="textPersonName" />
+                android:layout_weight="1"
+                android:hint="Last Name"
+                android:layout_marginStart="6dp"
+                app:boxBackgroundColor="#F3F4F6"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:boxStrokeWidth="0dp"
+                app:boxStrokeWidthFocused="1dp"
+                app:boxStrokeColor="#005A36"
+                app:hintTextColor="#005A36">
 
-        </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_reg_last_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:inputType="textPersonName"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:textColor="#1F2937"
+                    android:textSize="15sp" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </LinearLayout>
 
         <!-- ID Number Input -->
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="ID Number (e.g. 12211111)"
             android:layout_marginBottom="12dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxStrokeColor="#005A36">
+            app:boxBackgroundColor="#F3F4F6"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="1dp"
+            app:boxStrokeColor="#005A36"
+            app:hintTextColor="#005A36">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_reg_id_number"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:inputType="number" />
+                android:fontFamily="sans-serif"
+                android:inputType="number"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="#1F2937"
+                android:textSize="15sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Role Selection Spinner -->
+        <!-- Role Selection -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardBackgroundColor="#F0FDF4"
-            app:strokeWidth="1dp"
-            app:strokeColor="#10B981"
+            app:cardCornerRadius="12dp"
+            app:cardBackgroundColor="#F3F4F6"
+            app:strokeWidth="0dp"
             app:cardElevation="0dp"
             android:layout_marginBottom="12dp">
 
@@ -126,25 +158,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Select Account Role:"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium"
                     android:textColor="#005A36"
-                    android:layout_marginBottom="6dp" />
+                    android:layout_marginBottom="4dp" />
 
                 <Spinner
                     android:id="@+id/spinner_reg_role"
                     android:layout_width="match_parent"
-                    android:layout_height="42dp"
-                    android:background="@drawable/bg_chip_code"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp" />
+                    android:layout_height="36dp"
+                    android:background="@null" />
 
             </LinearLayout>
 
@@ -152,69 +185,95 @@
 
         <!-- Email Input -->
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Email"
+            android:hint="Email (@dlsu.edu.ph)"
             android:layout_marginBottom="12dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxStrokeColor="#005A36">
+            app:boxBackgroundColor="#F3F4F6"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="1dp"
+            app:boxStrokeColor="#005A36"
+            app:hintTextColor="#005A36">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_reg_email"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:inputType="textEmailAddress" />
+                android:fontFamily="sans-serif"
+                android:inputType="textEmailAddress"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="#1F2937"
+                android:textSize="15sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Password Input -->
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Password"
             android:layout_marginBottom="12dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxBackgroundColor="#F3F4F6"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="1dp"
             app:boxStrokeColor="#005A36"
-            app:passwordToggleEnabled="true">
+            app:hintTextColor="#005A36"
+            app:passwordToggleEnabled="true"
+            app:passwordToggleTint="#6B7280">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_reg_password"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:inputType="textPassword" />
+                android:fontFamily="sans-serif"
+                android:inputType="textPassword"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="#1F2937"
+                android:textSize="15sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Confirm Password Input -->
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Widget.MaterialComponents.TextInputLayout.FilledBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Confirm Password"
             android:layout_marginBottom="24dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxBackgroundColor="#F3F4F6"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="1dp"
             app:boxStrokeColor="#005A36"
-            app:passwordToggleEnabled="true">
+            app:hintTextColor="#005A36"
+            app:passwordToggleEnabled="true"
+            app:passwordToggleTint="#6B7280">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_reg_confirm_password"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:inputType="textPassword" />
+                android:fontFamily="sans-serif"
+                android:inputType="textPassword"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:textColor="#1F2937"
+                android:textSize="15sp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -223,11 +282,11 @@
             android:id="@+id/btn_register"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:text="Sign up"
+            android:text="Sign Up"
             android:textSize="15sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-medium"
-            app:cornerRadius="26dp"
+            app:cornerRadius="12dp"
             android:backgroundTint="#005A36"
             android:textColor="#FFFFFF"
             android:layout_marginBottom="20dp" />
@@ -242,7 +301,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Already have an account? "
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:fontFamily="sans-serif"
                 android:textColor="#6B7280" />
 
@@ -250,8 +309,8 @@
                 android:id="@+id/tv_goto_login"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Login"
-                android:textSize="13sp"
+                android:text="Sign in"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="#005A36"

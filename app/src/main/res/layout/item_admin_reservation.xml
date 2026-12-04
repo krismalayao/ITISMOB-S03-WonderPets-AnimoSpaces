@@ -6,8 +6,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="#E2E8F0">
 
@@ -17,111 +18,160 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Title + room code -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp">
+            android:layout_marginBottom="2dp">
 
             <TextView
                 android:id="@+id/tv_admin_event_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="CSORG General Assembly"
-                android:textSize="16sp"
-                android:textStyle="bold"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="8dp"
+                android:layout_toStartOf="@+id/tv_admin_room_code"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="#111827"
-                android:layout_alignParentStart="true" />
+                android:textSize="16sp"
+                tools:text="CSORG General Assembly" />
 
             <TextView
                 android:id="@+id/tv_admin_room_code"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="A0802"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="#005A36"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
                 android:background="@drawable/bg_chip_code"
+                android:fontFamily="sans-serif-medium"
                 android:paddingStart="8dp"
                 android:paddingTop="3dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
-                android:layout_alignParentEnd="true" />
+                android:textColor="#005A36"
+                android:textSize="12sp"
+                tools:text="A0802" />
 
         </RelativeLayout>
 
+        <!-- Requester (now muted, no longer bold green) -->
         <TextView
             android:id="@+id/tv_admin_requester"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="Requested by: Angelyn Chua (Student Org)"
+            android:layout_marginBottom="10dp"
+            android:textColor="#6B7280"
             android:textSize="13sp"
-            android:textStyle="bold"
-            android:textColor="#005A36"
-            android:layout_marginBottom="4dp" />
+            tools:text="Angelyn Chua · Student Org" />
 
-        <TextView
-            android:id="@+id/tv_admin_schedule"
+        <!-- Date and time -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="Oct 15, 2026 • 1:00 PM - 3:00 PM (45 Attendees)"
-            android:textSize="12sp"
-            android:textColor="#4B5563"
-            android:layout_marginBottom="6dp" />
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <TextView
+                android:id="@+id/tv_admin_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:drawableStart="@drawable/ic_calendar"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:textColor="#374151"
+                android:textSize="13sp"
+                tools:text="Oct 15, 2026" />
+
+            <TextView
+                android:id="@+id/tv_admin_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_clock"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:textColor="#374151"
+                android:textSize="13sp"
+                tools:text="1:00 - 3:00 PM" />
+
+        </LinearLayout>
+
+        <!-- Attendees -->
+        <TextView
+            android:id="@+id/tv_admin_attendees"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:drawableStart="@drawable/ic_people"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:textColor="#374151"
+            android:textSize="13sp"
+            tools:text="45 attendees" />
+
+        <!-- Purpose (plain, not italic) -->
         <TextView
             android:id="@+id/tv_admin_purpose"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="Purpose: Annual orientation and project presentation."
-            android:textSize="12sp"
-            android:textStyle="italic"
+            android:layout_marginBottom="12dp"
             android:textColor="#6B7280"
-            android:layout_marginBottom="12dp" />
+            android:textSize="13sp"
+            tools:text="Annual orientation and project presentation." />
 
-        <!-- Status Badge for Approved/Rejected items -->
+        <!-- Status badge (see note below about hiding it on Pending) -->
         <TextView
             android:id="@+id/tv_admin_status_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="Status: Pending Approval"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:textColor="#D97706"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_status_available"
+            android:fontFamily="sans-serif-medium"
             android:paddingStart="8dp"
             android:paddingTop="3dp"
             android:paddingEnd="8dp"
             android:paddingBottom="3dp"
-            android:layout_marginBottom="10dp" />
+            android:textColor="#D97706"
+            android:textSize="12sp"
+            tools:text="Pending Approval" />
 
-        <!-- Admin Actions: Approve, Reject, Modify, Delete -->
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="12dp"
+            android:background="#E2E8F0" />
+
+        <!-- Actions: Delete, Modify | Reject, Approve -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <ImageButton
                 android:id="@+id/btn_delete"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_status_reserved"
-                android:src="@android:drawable/ic_menu_delete"
-                app:tint="#DC2626"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Delete Reservation"
-                android:layout_marginEnd="8dp" />
+                android:src="@drawable/ic_delete_menu"
+                app:tint="#DC2626" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_modify"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="30dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="Modify"
-                android:textSize="11sp"
+                android:textAllCaps="false"
                 android:textColor="#005A36"
-                app:strokeColor="#005A36"
-                app:cornerRadius="19dp"
-                android:layout_marginEnd="8dp" />
+                android:textSize="13sp"
+                android:letterSpacing="0" />
 
             <View
                 android:layout_width="0dp"
@@ -132,23 +182,30 @@
                 android:id="@+id/btn_reject"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="30dp"
+                android:layout_marginEnd="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="Reject"
-                android:textSize="11sp"
+                android:textAllCaps="false"
                 android:textColor="#DC2626"
+                android:textSize="13sp"
+                app:cornerRadius="20dp"
                 app:strokeColor="#DC2626"
-                app:cornerRadius="19dp"
-                android:layout_marginEnd="6dp" />
+                android:letterSpacing="0"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_approve"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:text="APPROVE"
-                android:textSize="11sp"
-                app:cornerRadius="19dp"
+                android:layout_height="30dp"
                 android:backgroundTint="#005A36"
-                android:textColor="#FFFFFF" />
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Approve"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                app:cornerRadius="20dp" />
 
         </LinearLayout>
 

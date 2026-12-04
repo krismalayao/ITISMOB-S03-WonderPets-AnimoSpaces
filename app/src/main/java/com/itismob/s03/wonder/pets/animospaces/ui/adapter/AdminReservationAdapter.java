@@ -55,17 +55,27 @@ public class AdminReservationAdapter extends RecyclerView.Adapter<AdminReservati
         Reservation item = reservations.get(position);
         holder.tvTitle.setText(item.getEventTitle());
         holder.tvRoomCode.setText(item.getRoomCode());
-        holder.tvRequester.setText("Requested by: " + item.getRequestedBy() + " (" + item.getRequesterRole().getDisplayName() + ")");
+        holder.tvRequester.setText(item.getRequestedBy() + " · " + item.getRequesterRole().getDisplayName());
+
         if (item.getRequesterRole() == UserRole.STUDENT_ORGANIZATION) {
-            holder.tvSchedule.setText(item.getDateString() + " • " + item.getTimeSlot() + " (" + item.getAttendeeCount() + " Attendees)");
+            holder.tvDate.setVisibility(View.VISIBLE);
+            holder.tvDate.setText(item.getDateString());
         } else {
-            holder.tvSchedule.setText(item.getTimeSlot() + " (" + item.getAttendeeCount() + " Attendees)");
+            holder.tvDate.setVisibility(View.GONE);
         }
-        holder.tvPurpose.setText("Purpose: " + item.getEventPurpose());
+        holder.tvTime.setText(item.getTimeSlot());
+        holder.tvAttendees.setText(item.getAttendeeCount() + " attendees");
+
+        holder.tvPurpose.setText(item.getEventPurpose());
 
         ReservationStatus status = item.getStatus();
-        holder.tvStatusBadge.setText("Status: " + status.getLabel());
-        holder.tvStatusBadge.setTextColor(Color.parseColor(status.getTextColorHex()));
+        if (status == ReservationStatus.PENDING) {
+            holder.tvStatusBadge.setVisibility(View.GONE);
+        } else {
+            holder.tvStatusBadge.setVisibility(View.VISIBLE);
+            holder.tvStatusBadge.setText(status.getLabel());
+            holder.tvStatusBadge.setTextColor(Color.parseColor(status.getTextColorHex()));
+        }
 
         if (status == ReservationStatus.PENDING) {
             holder.btnApprove.setVisibility(View.VISIBLE);
@@ -115,7 +125,9 @@ public class AdminReservationAdapter extends RecyclerView.Adapter<AdminReservati
         TextView tvTitle;
         TextView tvRoomCode;
         TextView tvRequester;
-        TextView tvSchedule;
+        TextView tvDate;
+        TextView tvTime;
+        TextView tvAttendees;
         TextView tvPurpose;
         TextView tvStatusBadge;
         MaterialButton btnApprove;
@@ -128,7 +140,9 @@ public class AdminReservationAdapter extends RecyclerView.Adapter<AdminReservati
             tvTitle = itemView.findViewById(R.id.tv_admin_event_title);
             tvRoomCode = itemView.findViewById(R.id.tv_admin_room_code);
             tvRequester = itemView.findViewById(R.id.tv_admin_requester);
-            tvSchedule = itemView.findViewById(R.id.tv_admin_schedule);
+            tvDate = itemView.findViewById(R.id.tv_admin_date);
+            tvTime = itemView.findViewById(R.id.tv_admin_time);
+            tvAttendees = itemView.findViewById(R.id.tv_admin_attendees);
             tvPurpose = itemView.findViewById(R.id.tv_admin_purpose);
             tvStatusBadge = itemView.findViewById(R.id.tv_admin_status_badge);
             btnApprove = itemView.findViewById(R.id.btn_approve);

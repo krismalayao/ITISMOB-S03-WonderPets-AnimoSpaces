@@ -79,25 +79,31 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tv_res_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="📅 Oct 24, 2025"
-                android:textSize="12sp"
+                android:layout_marginBottom="4dp"
+                android:drawableStart="@drawable/ic_calendar"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
                 android:textColor="#374151"
-                android:layout_marginBottom="2dp" />
+                android:textSize="12sp"
+                tools:text="Oct 24, 2025" />
 
             <TextView
                 android:id="@+id/tv_res_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="⏰ 2:00 PM - 4:00 PM"
+                android:drawableStart="@drawable/ic_clock"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:textColor="#374151"
                 android:textSize="12sp"
-                android:textColor="#374151" />
+                tools:text="2:00 PM - 4:00 PM" />
 
         </LinearLayout>
 
@@ -106,11 +112,14 @@
             android:id="@+id/tv_res_attendees"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="👥 30 Attendees • Org Meeting"
-            android:textSize="11.5sp"
-            android:textColor="#6B7280"
+            android:drawableStart="@drawable/ic_people"
+            android:drawablePadding="6dp"
             android:ellipsize="end"
-            android:singleLine="true" />
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:textColor="#6B7280"
+            android:textSize="12sp"
+            tools:text="30 attendees • Org Meeting" />
 
     </LinearLayout>
 
