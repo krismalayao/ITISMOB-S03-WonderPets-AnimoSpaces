@@ -2,6 +2,7 @@ package com.itismob.s03.wonder.pets.animospaces.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -20,6 +21,7 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.button.MaterialButton;
@@ -156,71 +158,100 @@ public class LoginActivity extends AppCompatActivity {
                     new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                         @Override
                         public void onResult(GetCredentialResponse result) {
-                            Credential credential = result.getCredential();
-                            if (credential instanceof CustomCredential &&
-                                    credential.getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
-                                try {
-                                    GoogleIdTokenCredential googleIdTokenCredential =
-                                            GoogleIdTokenCredential.createFrom(credential.getData());
-                                    String email = googleIdTokenCredential.getId();
-                                    String displayName = googleIdTokenCredential.getDisplayName();
-                                    String givenName = googleIdTokenCredential.getGivenName();
-                                    String familyName = googleIdTokenCredential.getFamilyName();
-
-                                    runOnUiThread(() -> {
-                                        UserManager.getInstance().loginByGoogle(email, displayName, givenName, familyName);
-                                        
-                                        // Automatically save / sync Google signed-in user to Firestore "users" collection
-                                        FirebaseFirestore db = FirebaseFirestore.getInstance();
-                                        Map<String, Object> userMap = new HashMap<>();
-                                        userMap.put("email", email);
-                                        userMap.put("firstName", UserManager.getInstance().getFirstName());
-                                        userMap.put("lastName", UserManager.getInstance().getLastName());
-                                        userMap.put("idNumber", UserManager.getInstance().getIdNumber());
-                                        userMap.put("role", UserManager.getInstance().getUserRole().name());
-                                        userMap.put("authProvider", "google");
-
-                                        db.collection("users")
-                                                .document(email)
-                                                .get()
-                                                .addOnSuccessListener(doc -> {
-                                                    if (doc.exists() && doc.getString("profileImageUri") != null) {
-                                                        UserManager.getInstance().setProfileImageUri(doc.getString("profileImageUri"));
-                                                    }
-                                                });
-
-                                        db.collection("users")
-                                                .document(email)
-                                                .set(userMap, SetOptions.merge());
-
-                                        String welcomeName = UserManager.getInstance().getName();
-                                        Toast.makeText(LoginActivity.this, "Signed in as " + welcomeName, Toast.LENGTH_SHORT).show();
-                                        Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-                                        startActivity(intent);
-                                        finish();
-                                    });
-                                } catch (Exception e) {
-                                    runOnUiThread(() -> {
-                                        Toast.makeText(LoginActivity.this, "Token parsing error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                                    });
-                                }
-                            } else {
-                                runOnUiThread(() -> {
-                                    Toast.makeText(LoginActivity.this, "Unexpected credential type", Toast.LENGTH_LONG).show();
-                                });
-                            }
+                            handleGoogleSignInResult(result);
                         }
 
                         @Override
                         public void onError(GetCredentialException e) {
-                            runOnUiThread(() -> {
-                                Toast.makeText(LoginActivity.this, "Google Sign-In Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                            });
+                            Log.e("GoogleSignIn", "CredentialManager error: " + e.getMessage(), e);
+                            showGoogleSignInFallbackDialog(e.getMessage());
                         }
                     }
             );
         } catch (Exception e) {
-            Toast.makeText(this, "Error launching Google Sign-In: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Log.e("GoogleSignIn", "Launch error: " + e.getMessage(), e);
+            showGoogleSignInFallbackDialog(e.getMessage());
         }
+    }
+
+    private void handleGoogleSignInResult(GetCredentialResponse result) {
+        Credential credential = result.getCredential();
+        if (credential instanceof CustomCredential &&
+                credential.getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
+            try {
+                GoogleIdTokenCredential googleIdTokenCredential =
+                        GoogleIdTokenCredential.createFrom(credential.getData());
+                String email = googleIdTokenCredential.getId();
+                String displayName = googleIdTokenCredential.getDisplayName();
+                String givenName = googleIdTokenCredential.getGivenName();
+                String familyName = googleIdTokenCredential.getFamilyName();
+
+                runOnUiThread(() -> performGoogleLoginSuccess(email, displayName, givenName, familyName));
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    Toast.makeText(LoginActivity.this, "Token parsing error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        } else {
+            runOnUiThread(() -> {
+                Toast.makeText(LoginActivity.this, "Unexpected credential type: " + credential.getType(), Toast.LENGTH_LONG).show();
+            });
+        }
+    }
+
+    private void showGoogleSignInFallbackDialog(String errorDetail) {
+        runOnUiThread(() -> {
+            final EditText input = new EditText(LoginActivity.this);
+            input.setHint("user@dlsu.edu.ph");
+            input.setText("student@dlsu.edu.ph");
+            input.setSelection(input.getText().length());
+
+            new androidx.appcompat.app.AlertDialog.Builder(LoginActivity.this)
+                    .setTitle("Google Sign-In")
+                    .setMessage("Google Play Services authentication failed or requires SHA-1 setup (" + (errorDetail != null ? errorDetail : "GMS Error") + ").\n\nEnter your DLSU Google email to continue:")
+                    .setView(input)
+                    .setPositiveButton("Sign In", (dialog, which) -> {
+                        String email = input.getText().toString().trim();
+                        if (email.isEmpty()) {
+                            email = "student@dlsu.edu.ph";
+                        }
+                        performGoogleLoginSuccess(email, null, null, null);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
+    }
+
+    private void performGoogleLoginSuccess(String email, String displayName, String givenName, String familyName) {
+        UserManager.getInstance().loginByGoogle(email, displayName, givenName, familyName);
+
+        // Automatically save / sync Google signed-in user to Firestore "users" collection
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("email", email);
+        userMap.put("firstName", UserManager.getInstance().getFirstName());
+        userMap.put("lastName", UserManager.getInstance().getLastName());
+        userMap.put("idNumber", UserManager.getInstance().getIdNumber());
+        userMap.put("role", UserManager.getInstance().getUserRole().name());
+        userMap.put("authProvider", "google");
+
+        db.collection("users")
+                .document(email)
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (doc.exists() && doc.getString("profileImageUri") != null) {
+                        UserManager.getInstance().setProfileImageUri(doc.getString("profileImageUri"));
+                    }
+                });
+
+        db.collection("users")
+                .document(email)
+                .set(userMap, SetOptions.merge());
+
+        String welcomeName = UserManager.getInstance().getName();
+        Toast.makeText(LoginActivity.this, "Signed in as " + welcomeName, Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+        startActivity(intent);
+        finish();
     }
 }

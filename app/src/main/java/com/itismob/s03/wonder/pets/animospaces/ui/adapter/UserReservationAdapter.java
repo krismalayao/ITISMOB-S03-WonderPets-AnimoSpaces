@@ -64,13 +64,13 @@ public class UserReservationAdapter extends RecyclerView.Adapter<UserReservation
         holder.tvVenue.setText(res.getRoomCode() + " • " + res.getBuildingName());
         holder.tvTitle.setText(res.getEventTitle());
         if (res.getRequesterRole() == UserRole.STUDENT_ORGANIZATION) {
-            holder.tvDate.setText("📅 " + res.getDateString());
+            holder.tvDate.setText(res.getDateString());
             holder.tvDate.setVisibility(View.VISIBLE);
         } else {
             holder.tvDate.setVisibility(View.GONE);
         }
-        holder.tvTime.setText("⏰ " + res.getTimeSlot());
-        holder.tvAttendees.setText("👥 " + res.getAttendeeCount() + " Attendees • " + res.getEventPurpose());
+        holder.tvTime.setText(res.getTimeSlot());
+        holder.tvAttendees.setText(res.getAttendeeCount() + " attendees • " + res.getEventPurpose());
 
         ReservationStatus status = res.getStatus();
         if (status != null) {
