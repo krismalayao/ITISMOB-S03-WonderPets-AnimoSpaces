@@ -70,22 +70,38 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_schedule_slots"
         android:layout_width="match_parent"
-        android:layout_height="220dp"
+        android:layout_height="200dp"
         android:clipToPadding="false"
         tools:listitem="@layout/item_schedule_slot"
         android:layout_marginBottom="20dp" />
 
-    <!-- Action Button -->
+    <!-- Action Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_schedule_clear"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:text="Clear All"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="25dp"
+            app:strokeColor="#005A36"
+            app:strokeWidth="1.5dp"
+            android:textColor="#005A36"
+            android:layout_marginEnd="8dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_schedule_reserve"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="50dp"
-            android:text="Proceed to Reserve"
+            android:layout_weight="1"
+            android:text="Proceed to Reserve (0)"
             android:textSize="14sp"
             android:textStyle="bold"
             app:cornerRadius="25dp"

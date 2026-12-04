@@ -568,9 +568,20 @@ public class MainActivity extends AppCompatActivity {
             showBuildingDetailsBottomSheet(building, floorLevel);
         });
 
+        MaterialButton btnClear = dialogView.findViewById(R.id.btn_schedule_clear);
+        if (btnClear != null) {
+            btnClear.setOnClickListener(v -> slotAdapter.clearAllSelections());
+        }
+
+        slotAdapter.setOnSelectionChangedListener(count -> {
+            btnReserve.setText("Proceed to Reserve (" + count + ")");
+        });
+        btnReserve.setText("Proceed to Reserve (0)");
+
         boolean canReserve = UserManager.getInstance().canReserve();
         if (canReserve) {
             btnReserve.setVisibility(View.VISIBLE);
+            if (btnClear != null) btnClear.setVisibility(View.VISIBLE);
             btnReserve.setOnClickListener(v -> {
                 List<ScheduleSlot> selected = slotAdapter.getSelectedSlots();
                 if (selected.isEmpty()) {
@@ -596,6 +607,7 @@ public class MainActivity extends AppCompatActivity {
             });
         } else {
             btnReserve.setVisibility(View.GONE);
+            if (btnClear != null) btnClear.setVisibility(View.GONE);
         }
 
         dialog.show();

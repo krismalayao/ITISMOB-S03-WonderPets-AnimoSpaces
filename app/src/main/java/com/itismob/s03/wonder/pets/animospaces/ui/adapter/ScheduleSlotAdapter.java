@@ -23,6 +23,26 @@ import java.util.Locale;
 
 public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapter.SlotViewHolder> {
 
+    public interface OnSelectionChangedListener {
+        void onSelectionChanged(int count);
+    }
+
+    private OnSelectionChangedListener selectionListener;
+
+    public void setOnSelectionChangedListener(OnSelectionChangedListener listener) {
+        this.selectionListener = listener;
+    }
+
+    public void clearAllSelections() {
+        for (ScheduleSlot s : allSlots) {
+            s.setSelected(false);
+        }
+        notifyDataSetChanged();
+        if (selectionListener != null) {
+            selectionListener.onSelectionChanged(0);
+        }
+    }
+
     private final List<ScheduleSlot> allSlots = new ArrayList<>();
     private final List<ScheduleSlot> displayedSlots = new ArrayList<>();
     private String currentDayFilter = "All";
@@ -173,6 +193,9 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
             if (slot.isAvailable()) {
                 slot.setSelected(!slot.isSelected());
                 notifyItemChanged(position);
+                if (selectionListener != null) {
+                    selectionListener.onSelectionChanged(getSelectedSlots().size());
+                }
             }
         });
     }
