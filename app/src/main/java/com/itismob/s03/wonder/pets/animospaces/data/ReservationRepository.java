@@ -325,6 +325,22 @@ public class ReservationRepository {
         return null;
     }
 
+    public boolean isSlotReservedByApprovedReservation(String roomCode, String slotDate, String slotTime) {
+        if (roomCode == null || slotDate == null || slotTime == null) return false;
+        for (Reservation r : reservations) {
+            if (!isReservationPast(r) && r.getStatus() == ReservationStatus.APPROVED) {
+                if (r.getRoomCode() != null && r.getRoomCode().trim().equalsIgnoreCase(roomCode.trim())) {
+                    if (r.getDateString() != null && r.getDateString().trim().equalsIgnoreCase(slotDate.trim())) {
+                        if (isTimeOverlapping(r.getTimeSlot(), slotTime)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public static boolean isReservationPast(Reservation r) {
         if (r == null) return false;
         if (r.getStatus() == ReservationStatus.REJECTED || r.getStatus() == ReservationStatus.CANCELLED) {

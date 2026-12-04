@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
 import com.itismob.s03.wonder.pets.animospaces.R;
+import com.itismob.s03.wonder.pets.animospaces.data.ReservationRepository;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 
@@ -28,6 +29,17 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
     }
 
     private OnSelectionChangedListener selectionListener;
+    private String roomCode = "";
+    private String selectedDateString = "";
+
+    public void setRoomCode(String roomCode) {
+        this.roomCode = roomCode != null ? roomCode : "";
+    }
+
+    public void setSelectedDate(String dateStr) {
+        this.selectedDateString = dateStr != null ? dateStr : "";
+        notifyDataSetChanged();
+    }
 
     public void setOnSelectionChangedListener(OnSelectionChangedListener listener) {
         this.selectionListener = listener;
@@ -63,7 +75,9 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
                 return t1.compareToIgnoreCase(t2);
             });
         }
-        applyFilter();
+        displayedSlots.clear();
+        displayedSlots.addAll(allSlots);
+        notifyDataSetChanged();
     }
 
     public void filterByDay(String day) {
@@ -138,14 +152,16 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
     @Override
     public void onBindViewHolder(@NonNull SlotViewHolder holder, int position) {
         ScheduleSlot slot = displayedSlots.get(position);
+        String slotDate = !selectedDateString.isEmpty() ? selectedDateString : slot.getDateFormatted();
+        boolean isReservedByAdmin = ReservationRepository.getInstance().isSlotReservedByApprovedReservation(roomCode, slotDate, slot.getSchedule());
+        boolean hasClass = slot.getCourseCode() != null 
+                && !slot.getCourseCode().trim().isEmpty() 
+                && !slot.getCourseCode().trim().equalsIgnoreCase("NONE");
 
-        if (slot.isAvailable()) {
+        if (!hasClass && !isReservedByAdmin) {
             holder.tvStatus.setText("🟢 Available");
             holder.tvStatus.setTextColor(Color.parseColor("#15803D"));
         } else {
-            boolean hasClass = slot.getCourseCode() != null 
-                    && !slot.getCourseCode().trim().isEmpty() 
-                    && !slot.getCourseCode().trim().equalsIgnoreCase("NONE");
             if (hasClass) {
                 holder.tvStatus.setText("🔴 Class Scheduled");
             } else {
@@ -190,12 +206,14 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
                 Toast.makeText(v.getContext(), "Regular students can view schedules but cannot select time slots.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (slot.isAvailable()) {
+            if (!hasClass && !isReservedByAdmin) {
                 slot.setSelected(!slot.isSelected());
                 notifyItemChanged(position);
                 if (selectionListener != null) {
                     selectionListener.onSelectionChanged(getSelectedSlots().size());
                 }
+            } else {
+                Toast.makeText(v.getContext(), "This time slot is already occupied or reserved.", Toast.LENGTH_SHORT).show();
             }
         });
     }

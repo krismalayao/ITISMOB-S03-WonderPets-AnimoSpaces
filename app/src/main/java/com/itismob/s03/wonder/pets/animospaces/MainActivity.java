@@ -549,16 +549,23 @@ public class MainActivity extends AppCompatActivity {
 
         rvSlots.setLayoutManager(new LinearLayoutManager(this));
         ScheduleSlotAdapter slotAdapter = new ScheduleSlotAdapter();
+        slotAdapter.setRoomCode(room.getRoomCode());
         rvSlots.setAdapter(slotAdapter);
 
-        // Ensure room schedule reflects ONLY APPROVED non-expired reservations
-        ReservationRepository.getInstance().refreshAllSlotAvailabilities();
+        Calendar initialCal = Calendar.getInstance();
+        SimpleDateFormat initialSdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+        String initialDateStr = initialSdf.format(initialCal.getTime());
+        slotAdapter.setSelectedDate(initialDateStr);
 
         slotAdapter.setSlots(room.getScheduleSlots());
 
         CalendarView calendarView = dialogView.findViewById(R.id.calendar_view);
         if (calendarView != null) {
             calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
+                Calendar cal = Calendar.getInstance();
+                cal.set(year, month, dayOfMonth);
+                SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+                slotAdapter.setSelectedDate(sdf.format(cal.getTime()));
                 slotAdapter.filterByDate(year, month, dayOfMonth);
             });
         }
@@ -590,20 +597,16 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 StringBuilder dateBuilder = new StringBuilder();
-                StringBuilder timeBuilder = new StringBuilder();
                 for (int i = 0; i < selected.size(); i++) {
                     ScheduleSlot s = selected.get(i);
                     if (i == 0) {
                         dateBuilder.append(s.getDateFormatted());
                     }
-                    timeBuilder.append(s.getSchedule());
-                    if (i < selected.size() - 1) {
-                        timeBuilder.append(", ");
-                    }
                 }
+                String combinedTime = combineSelectedSlotsTime(selected);
 
                 dialog.dismiss();
-                showReservationFormDialog(room, dateBuilder.toString(), timeBuilder.toString());
+                showReservationFormDialog(room, dateBuilder.toString(), combinedTime);
             });
         } else {
             btnReserve.setVisibility(View.GONE);
@@ -623,11 +626,27 @@ public class MainActivity extends AppCompatActivity {
 
     public static String convert24hRangeToAmPm(String timeRange) {
         if (timeRange == null || timeRange.trim().isEmpty()) return "";
-        String[] parts = timeRange.split("-");
-        if (parts.length < 2) return timeRange;
+        if (timeRange.contains(",")) {
+            String[] ranges = timeRange.split(",");
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < ranges.length; i++) {
+                sb.append(convertSingleRangeToAmPm(ranges[i].trim()));
+                if (i < ranges.length - 1) {
+                    sb.append(", ");
+                }
+            }
+            return sb.toString();
+        }
+        return convertSingleRangeToAmPm(timeRange);
+    }
+
+    private static String convertSingleRangeToAmPm(String singleRange) {
+        if (singleRange == null || singleRange.trim().isEmpty()) return "";
+        String[] parts = singleRange.split("-");
+        if (parts.length < 2) return singleRange;
         String startStr = formatSingle24ToAmPm(parts[0].trim());
         String endStr = formatSingle24ToAmPm(parts[1].trim());
-        if (startStr.isEmpty() || endStr.isEmpty()) return timeRange;
+        if (startStr.isEmpty() || endStr.isEmpty()) return singleRange;
         return startStr + " - " + endStr;
     }
 
@@ -646,6 +665,99 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
             return raw;
         }
+    }
+
+    public static String combineSelectedSlotsTime(List<ScheduleSlot> selectedSlots) {
+        if (selectedSlots == null || selectedSlots.isEmpty()) return "";
+        if (selectedSlots.size() == 1) {
+            return convert24hRangeToAmPm(selectedSlots.get(0).getSchedule());
+        }
+
+        int earliestStart = Integer.MAX_VALUE;
+        int latestEnd = Integer.MIN_VALUE;
+
+        for (ScheduleSlot s : selectedSlots) {
+            String sched = s.getSchedule();
+            if (sched == null) continue;
+            int[] range = parseTimeRangeForCombining(sched);
+            if (range != null) {
+                if (range[0] < earliestStart) earliestStart = range[0];
+                if (range[1] > latestEnd) latestEnd = range[1];
+            }
+        }
+
+        if (earliestStart == Integer.MAX_VALUE || latestEnd == Integer.MIN_VALUE) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < selectedSlots.size(); i++) {
+                sb.append(convert24hRangeToAmPm(selectedSlots.get(i).getSchedule()));
+                if (i < selectedSlots.size() - 1) sb.append(", ");
+            }
+            return sb.toString();
+        }
+
+        return formatMinutesToAmPm(earliestStart) + " - " + formatMinutesToAmPm(latestEnd);
+    }
+
+    private static int[] parseTimeRangeForCombining(String rangeStr) {
+        if (rangeStr == null) return null;
+        String clean = rangeStr.trim();
+        if (clean.contains(",")) {
+            String[] parts = clean.split(",");
+            int[] first = parseTimeRangeForCombining(parts[0].trim());
+            int[] last = parseTimeRangeForCombining(parts[parts.length - 1].trim());
+            if (first != null && last != null) {
+                return new int[]{first[0], last[1]};
+            }
+        }
+        String[] subParts = clean.split("-");
+        if (subParts.length < 2) return null;
+        int start = parseSingleTimeForCombining(subParts[0].trim());
+        int end = parseSingleTimeForCombining(subParts[1].trim());
+        if (start < 0 || end < 0) return null;
+        if (end <= start) end += 12 * 60;
+        return new int[]{start, end};
+    }
+
+    private static int parseSingleTimeForCombining(String timeStr) {
+        if (timeStr == null) return -1;
+        String clean = timeStr.trim().toUpperCase();
+        boolean isPM = clean.contains("PM");
+        boolean isAM = clean.contains("AM");
+        clean = clean.replace("AM", "").replace("PM", "").trim();
+
+        if (clean.contains(":")) {
+            String[] timeParts = clean.split(":");
+            try {
+                int hour = Integer.parseInt(timeParts[0].trim());
+                int minutes = timeParts.length > 1 ? Integer.parseInt(timeParts[1].trim()) : 0;
+                if (isPM && hour < 12) hour += 12;
+                if (isAM && hour == 12) hour = 0;
+                return hour * 60 + minutes;
+            } catch (Exception e) {
+                return -1;
+            }
+        }
+
+        try {
+            int val = Integer.parseInt(clean);
+            int hour = val / 100;
+            int minutes = val % 100;
+            if (isPM && hour < 12) hour += 12;
+            if (isAM && hour == 12) hour = 0;
+            return hour * 60 + minutes;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private static String formatMinutesToAmPm(int totalMinutes) {
+        int hour24 = (totalMinutes / 60) % 24;
+        int minute = totalMinutes % 60;
+        String amPm = hour24 >= 12 ? "PM" : "AM";
+        int h = hour24 % 12;
+        if (h == 0) h = 12;
+        String m = minute < 10 ? "0" + minute : String.valueOf(minute);
+        return h + ":" + m + " " + amPm;
     }
 
     public static String resolveToCalendarDate(String inputDateOrDay) {
