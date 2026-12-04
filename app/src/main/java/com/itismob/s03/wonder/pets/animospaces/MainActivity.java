@@ -6,6 +6,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.widget.CalendarView;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -555,21 +556,12 @@ public class MainActivity extends AppCompatActivity {
 
         slotAdapter.setSlots(room.getScheduleSlots());
 
-        ChipGroup chipGroupDay = dialogView.findViewById(R.id.chip_group_day_filter);
-        chipGroupDay.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                slotAdapter.filterByDay("All");
-                return;
-            }
-            int checkedId = checkedIds.get(0);
-            if (checkedId == R.id.chip_day_monday) slotAdapter.filterByDay("Monday");
-            else if (checkedId == R.id.chip_day_tuesday) slotAdapter.filterByDay("Tuesday");
-            else if (checkedId == R.id.chip_day_wednesday) slotAdapter.filterByDay("Wednesday");
-            else if (checkedId == R.id.chip_day_thursday) slotAdapter.filterByDay("Thursday");
-            else if (checkedId == R.id.chip_day_friday) slotAdapter.filterByDay("Friday");
-            else if (checkedId == R.id.chip_day_saturday) slotAdapter.filterByDay("Saturday");
-            else slotAdapter.filterByDay("All");
-        });
+        CalendarView calendarView = dialogView.findViewById(R.id.calendar_view);
+        if (calendarView != null) {
+            calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
+                slotAdapter.filterByDate(year, month, dayOfMonth);
+            });
+        }
 
         btnClose.setOnClickListener(v -> {
             dialog.dismiss();

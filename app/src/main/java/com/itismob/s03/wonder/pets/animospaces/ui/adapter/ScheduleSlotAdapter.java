@@ -15,8 +15,11 @@ import com.itismob.s03.wonder.pets.animospaces.R;
 import com.itismob.s03.wonder.pets.animospaces.data.UserManager;
 import com.itismob.s03.wonder.pets.animospaces.model.ScheduleSlot;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapter.SlotViewHolder> {
 
@@ -46,6 +49,25 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
     public void filterByDay(String day) {
         this.currentDayFilter = (day == null) ? "All" : day.trim();
         applyFilter();
+    }
+
+    public void filterByDate(int year, int month, int dayOfMonth) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(year, month, dayOfMonth);
+        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+        String formattedDate = sdf.format(cal.getTime());
+
+        SimpleDateFormat daySdf = new SimpleDateFormat("EEEE", Locale.US);
+        String dayName = daySdf.format(cal.getTime());
+
+        displayedSlots.clear();
+        for (ScheduleSlot slot : allSlots) {
+            String slotDay = slot.getDay() != null ? slot.getDay().trim() : "";
+            if (slotDay.equalsIgnoreCase("All") || slotDay.isEmpty() || slotDay.equalsIgnoreCase(dayName) || slot.getDateFormatted().equalsIgnoreCase(formattedDate)) {
+                displayedSlots.add(slot);
+            }
+        }
+        notifyDataSetChanged();
     }
 
     private void applyFilter() {
@@ -134,13 +156,10 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
             holder.tvCourse.setVisibility(View.VISIBLE);
         }
 
-        String day = slot.getDay() != null && !slot.getDay().equalsIgnoreCase("NONE") ? slot.getDay() : "";
-        String dateStr = slot.getDateFormatted();
         String time = slot.getSchedule() != null && !slot.getSchedule().equalsIgnoreCase("NONE") ? slot.getSchedule() : "";
         
-        if (!day.isEmpty() || !time.isEmpty()) {
-            String displayTime = (!day.isEmpty() ? day + " (" + dateStr + ")" : dateStr) + (!time.isEmpty() ? " @ " + time : "");
-            holder.tvTime.setText(displayTime);
+        if (!time.isEmpty()) {
+            holder.tvTime.setText("⏰ " + time);
             holder.tvTime.setVisibility(View.VISIBLE);
         } else {
             holder.tvTime.setVisibility(View.GONE);

@@ -673,13 +673,18 @@ public class ReservationRepository {
         }
     }
 
-    public void modifyReservation(String reservationId, String newTimeSlot, String newDateString) {
+    public void modifyReservation(String reservationId, String newTimeSlot, String newDateString, String newRoomCode) {
         for (Reservation r : reservations) {
             if (r.getId().equalsIgnoreCase(reservationId)) {
+                r.setTimeSlot(newTimeSlot);
+                r.setDateString(newDateString);
+                if (newRoomCode != null && !newRoomCode.trim().isEmpty()) {
+                    r.setRoomCode(newRoomCode);
+                }
                 NotificationItem notif = new NotificationItem(
                         "notif_" + System.currentTimeMillis(),
                         "Reservation Schedule Modified",
-                        "Admin resolved reservation " + r.getRoomCode() + " to " + newDateString + " (" + newTimeSlot + ").",
+                        "Admin modified reservation for " + r.getRoomCode() + " to " + newDateString + " (" + newTimeSlot + ").",
                         "Just now",
                         NotificationItem.Type.SYSTEM,
                         false,
@@ -689,5 +694,9 @@ public class ReservationRepository {
                 break;
             }
         }
+    }
+
+    public void modifyReservation(String reservationId, String newTimeSlot, String newDateString) {
+        modifyReservation(reservationId, newTimeSlot, newDateString, null);
     }
 }

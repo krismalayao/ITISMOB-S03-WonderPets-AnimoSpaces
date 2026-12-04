@@ -2,12 +2,10 @@ package com.itismob.s03.wonder.pets.animospaces.ui.admin;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -109,16 +107,25 @@ public class AdminActivity extends AppCompatActivity {
 
             @Override
             public void onDelete(Reservation reservation) {
-                new AlertDialog.Builder(AdminActivity.this)
-                        .setTitle("Delete Reservation")
-                        .setMessage("Are you sure you want to delete the reservation for " + reservation.getRoomCode() + "?")
-                        .setPositiveButton("Delete", (dialog, which) -> {
-                            reservationRepository.deleteReservation(reservation.getId());
-                            Toast.makeText(AdminActivity.this, "Reservation deleted.", Toast.LENGTH_SHORT).show();
-                            loadReservations();
-                        })
-                        .setNegativeButton("Cancel", null)
-                        .show();
+                BottomSheetDialog dialog = new BottomSheetDialog(AdminActivity.this);
+                View dialogView = getLayoutInflater().inflate(R.layout.layout_delete_reservation_dialog, null);
+                dialog.setContentView(dialogView);
+
+                TextView tvSubtitle = dialogView.findViewById(R.id.tv_delete_subtitle);
+                MaterialButton btnCancel = dialogView.findViewById(R.id.btn_delete_cancel);
+                MaterialButton btnConfirm = dialogView.findViewById(R.id.btn_delete_confirm);
+
+                tvSubtitle.setText("Are you sure you want to delete the reservation for Room " + reservation.getRoomCode() + "?");
+
+                btnCancel.setOnClickListener(v -> dialog.dismiss());
+                btnConfirm.setOnClickListener(v -> {
+                    reservationRepository.deleteReservation(reservation.getId());
+                    Toast.makeText(AdminActivity.this, "Reservation deleted.", Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    loadReservations();
+                });
+
+                dialog.show();
             }
         });
 
@@ -126,21 +133,30 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void showRejectDialog(Reservation reservation) {
-        EditText input = new EditText(this);
-        input.setHint("Reason for rejection (e.g. Schedule conflict)");
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.layout_reject_reservation_dialog, null);
+        dialog.setContentView(dialogView);
 
-        new AlertDialog.Builder(this)
-                .setTitle("Reject Reservation")
-                .setMessage("Enter rejection reason for " + reservation.getRoomCode() + ":")
-                .setView(input)
-                .setPositiveButton("Reject", (dialog, which) -> {
-                    String reason = input.getText().toString().trim();
-                    reservationRepository.rejectReservation(reservation.getId(), reason);
-                    Toast.makeText(AdminActivity.this, "Reservation REJECTED.", Toast.LENGTH_SHORT).show();
-                    loadReservations();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        TextView tvSubtitle = dialogView.findViewById(R.id.tv_reject_subtitle);
+        TextInputEditText etReason = dialogView.findViewById(R.id.et_reject_reason);
+        MaterialButton btnCancel = dialogView.findViewById(R.id.btn_reject_cancel);
+        MaterialButton btnReject = dialogView.findViewById(R.id.btn_reject_confirm);
+
+        tvSubtitle.setText("Enter rejection reason for Room " + reservation.getRoomCode());
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnReject.setOnClickListener(v -> {
+            String reason = etReason.getText() != null ? etReason.getText().toString().trim() : "";
+            if (reason.isEmpty()) {
+                reason = "Rejected by Admin";
+            }
+            reservationRepository.rejectReservation(reservation.getId(), reason);
+            Toast.makeText(AdminActivity.this, "Reservation REJECTED.", Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+            loadReservations();
+        });
+
+        dialog.show();
     }
 
     private void showModifyDialog(Reservation reservation) {
@@ -149,23 +165,29 @@ public class AdminActivity extends AppCompatActivity {
         dialog.setContentView(dialogView);
 
         TextView tvSubtitle = dialogView.findViewById(R.id.tv_modify_subtitle);
+        TextInputEditText etRoomCode = dialogView.findViewById(R.id.et_modify_room_code);
+        TextInputEditText etDate = dialogView.findViewById(R.id.et_modify_date);
         TextInputEditText etTimeSlot = dialogView.findViewById(R.id.et_modify_time_slot);
         MaterialButton btnCancel = dialogView.findViewById(R.id.btn_modify_cancel);
         MaterialButton btnUpdate = dialogView.findViewById(R.id.btn_modify_update);
 
-        tvSubtitle.setText("Update time slot for Room " + reservation.getRoomCode());
+        tvSubtitle.setText("Update details for Room " + reservation.getRoomCode());
+        etRoomCode.setText(reservation.getRoomCode());
+        etDate.setText(reservation.getDateString());
         etTimeSlot.setText(reservation.getTimeSlot());
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnUpdate.setOnClickListener(v -> {
+            String newRoom = etRoomCode.getText() != null ? etRoomCode.getText().toString().trim() : "";
+            String newDate = etDate.getText() != null ? etDate.getText().toString().trim() : "";
             String newTime = etTimeSlot.getText() != null ? etTimeSlot.getText().toString().trim() : "";
-            if (!newTime.isEmpty()) {
-                reservationRepository.modifyReservation(reservation.getId(), newTime, reservation.getDateString());
-                Toast.makeText(AdminActivity.this, "Reservation time updated.", Toast.LENGTH_SHORT).show();
+            if (!newTime.isEmpty() && !newDate.isEmpty()) {
+                reservationRepository.modifyReservation(reservation.getId(), newTime, newDate, newRoom);
+                Toast.makeText(AdminActivity.this, "Reservation updated successfully.", Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
                 loadReservations();
             } else {
-                Toast.makeText(this, "Please enter a valid time slot.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Please enter valid date and time slot.", Toast.LENGTH_SHORT).show();
             }
         });
 

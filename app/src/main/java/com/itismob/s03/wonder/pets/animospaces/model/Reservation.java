@@ -3,14 +3,14 @@ package com.itismob.s03.wonder.pets.animospaces.model;
 public class Reservation {
     private final String id;
     private final String roomId;
-    private final String roomCode;
+    private String roomCode;
     private final String buildingName;
     private final String requestedBy; // e.g. "Angelyn Chua (CSORG)"
     private final UserRole requesterRole;
     private final String eventTitle;
     private final String eventPurpose;
-    private final String dateString;
-    private final String timeSlot;
+    private String dateString;
+    private String timeSlot;
     private final int attendeeCount;
     private ReservationStatus status;
     private String rejectionReason;
@@ -93,6 +93,18 @@ public class Reservation {
 
     public void setRejectionReason(String rejectionReason) {
         this.rejectionReason = rejectionReason;
+    }
+
+    public void setRoomCode(String roomCode) {
+        this.roomCode = roomCode;
+    }
+
+    public void setDateString(String dateString) {
+        this.dateString = dateString;
+    }
+
+    public void setTimeSlot(String timeSlot) {
+        this.timeSlot = timeSlot;
     }
 
     public long getTimestamp() {

@@ -5,8 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#FFFFFF"
-    android:padding="24dp">
+    android:background="@drawable/bg_rounded_top_card"
+    android:paddingStart="24dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="24dp">
 
     <!-- Drag Handle / Header indicator -->
     <View
@@ -54,82 +57,20 @@
         tools:text="St. Joseph Hall"
         android:textSize="14sp"
         android:textColor="#6B7280"
-        android:layout_marginBottom="14dp" />
+        android:layout_marginBottom="12dp" />
 
-    <!-- Day Filter Horizontal Scroll -->
-    <HorizontalScrollView
+    <!-- Calendar View for Date Selection -->
+    <CalendarView
+        android:id="@+id/calendar_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none"
-        android:clipToPadding="false"
-        android:layout_marginBottom="16dp">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chip_group_day_filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_all"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="All Days"
-                android:checked="true" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_monday"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Monday" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_tuesday"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Tuesday" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_wednesday"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Wednesday" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_thursday"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Thursday" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_friday"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Friday" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_day_saturday"
-                style="@style/Widget.MaterialComponents.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Saturday" />
-
-        </com.google.android.material.chip.ChipGroup>
-
-    </HorizontalScrollView>
+        android:layout_marginBottom="12dp" />
 
     <!-- RecyclerView for Iterating Schedule Slots -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_schedule_slots"
         android:layout_width="match_parent"
-        android:layout_height="280dp"
+        android:layout_height="220dp"
         android:clipToPadding="false"
         tools:listitem="@layout/item_schedule_slot"
         android:layout_marginBottom="20dp" />

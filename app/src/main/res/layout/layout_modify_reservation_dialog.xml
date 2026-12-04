@@ -22,7 +22,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Modify Reservation Time"
+        android:text="Modify Reservation"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="#005A36"
@@ -32,17 +32,59 @@
         android:id="@+id/tv_modify_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="Update time slot for Room A0802"
+        tools:text="Update details for Room A0802"
         android:textSize="14sp"
         android:textColor="#6B7280"
         android:layout_marginBottom="16dp" />
+
+    <!-- Location / Room Code Input -->
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Room / Location (e.g. A0801)"
+        android:layout_marginBottom="12dp"
+        app:boxStrokeColor="#005A36"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_modify_room_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text" />
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Date Input -->
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Date (e.g. Oct 15, 2026)"
+        android:layout_marginBottom="12dp"
+        app:boxStrokeColor="#005A36"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_modify_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text" />
+
+    </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Time Slot Input -->
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="New Time Slot (e.g., 1:00 PM - 3:00 PM)"
+        android:hint="Time Slot (e.g. 1:00 PM - 3:00 PM)"
         android:layout_marginBottom="20dp"
         app:boxStrokeColor="#005A36"
         app:boxCornerRadiusTopStart="12dp"

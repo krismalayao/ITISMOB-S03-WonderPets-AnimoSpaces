@@ -83,7 +83,8 @@ public class LoginActivity extends AppCompatActivity {
                     .addOnSuccessListener(documentSnapshot -> {
                         if (documentSnapshot.exists()) {
                             String dbPassword = documentSnapshot.getString("password");
-                            if (dbPassword != null && dbPassword.equals(password)) {
+                            String authProvider = documentSnapshot.getString("authProvider");
+                            if ("google".equals(authProvider) || (dbPassword != null && dbPassword.equals(password))) {
                                 String firstName = documentSnapshot.getString("firstName");
                                 String lastName = documentSnapshot.getString("lastName");
                                 String idNumber = documentSnapshot.getString("idNumber");
