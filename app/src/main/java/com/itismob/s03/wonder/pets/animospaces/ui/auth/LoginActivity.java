@@ -138,8 +138,9 @@ public class LoginActivity extends AppCompatActivity {
 
     private void launchGoogleSignIn() {
         try {
+            String webClientId = getString(R.string.default_web_client_id);
             GetSignInWithGoogleOption signInWithGoogleOption = new GetSignInWithGoogleOption.Builder(
-                    "628835621833-7cb26eamf404dh0re2qi4r6qq8a7uk3t.apps.googleusercontent.com"
+                    webClientId
             ).build();
 
             GetCredentialRequest request = new GetCredentialRequest.Builder()
