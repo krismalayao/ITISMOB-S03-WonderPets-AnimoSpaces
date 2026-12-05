@@ -41,6 +41,10 @@ public class ScheduleSlotAdapter extends RecyclerView.Adapter<ScheduleSlotAdapte
         notifyDataSetChanged();
     }
 
+    public String getSelectedDateString() {
+        return selectedDateString;
+    }
+
     public void setOnSelectionChangedListener(OnSelectionChangedListener listener) {
         this.selectionListener = listener;
     }

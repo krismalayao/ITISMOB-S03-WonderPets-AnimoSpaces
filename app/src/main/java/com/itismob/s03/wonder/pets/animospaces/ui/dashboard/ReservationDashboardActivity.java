@@ -191,7 +191,7 @@ public class ReservationDashboardActivity extends AppCompatActivity {
         }
 
         if (btnExportCalendar != null) {
-            if (status == ReservationStatus.APPROVED) {
+            if (status == ReservationStatus.APPROVED || status == ReservationStatus.COMPLETED) {
                 btnExportCalendar.setVisibility(View.VISIBLE);
                 btnExportCalendar.setOnClickListener(v -> CalendarExporter.exportToGoogleCalendar(ReservationDashboardActivity.this, reservation));
             } else {

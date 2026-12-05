@@ -242,60 +242,70 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end"
+        android:orientation="vertical"
         android:layout_marginTop="8dp">
 
+        <!-- Row 1: Add to Calendar -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_export_calendar"
             style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
             android:text="Add to Google Calendar 📅"
-            android:textSize="12sp"
+            android:textSize="13sp"
+            android:textStyle="bold"
             android:textColor="#FFFFFF"
             android:backgroundTint="#059669"
-            app:cornerRadius="20dp"
-            android:layout_marginEnd="8dp"
+            app:cornerRadius="23dp"
+            android:layout_marginBottom="8dp"
             android:visibility="gone"
             tools:visibility="visible" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_modify_reservation"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="Modify"
-            android:textSize="12sp"
-            android:textColor="#005A36"
-            app:strokeColor="#005A36"
-            app:strokeWidth="1dp"
-            app:cornerRadius="20dp"
-            android:layout_marginEnd="8dp" />
+        <!-- Row 2: Modify, Cancel, Close -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_cancel_reservation"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="Cancel Request"
-            android:textSize="12sp"
-            android:textColor="#DC2626"
-            app:strokeColor="#DC2626"
-            app:strokeWidth="1dp"
-            app:cornerRadius="20dp"
-            android:layout_marginEnd="8dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_modify_reservation"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Modify"
+                android:textSize="12sp"
+                android:textColor="#005A36"
+                app:strokeColor="#005A36"
+                app:strokeWidth="1dp"
+                app:cornerRadius="20dp"
+                android:layout_marginEnd="6dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_close_details"
-            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="Close"
-            android:textSize="12sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#005A36"
-            app:cornerRadius="20dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cancel_reservation"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Cancel Request"
+                android:textSize="12sp"
+                android:textColor="#DC2626"
+                app:strokeColor="#DC2626"
+                app:strokeWidth="1dp"
+                app:cornerRadius="20dp"
+                android:layout_marginEnd="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_close_details"
+                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Close"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#005A36"
+                app:cornerRadius="20dp" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

@@ -174,6 +174,12 @@ public class CampusRepository {
                             int index = 0;
                             for (DocumentSnapshot doc : queryDocumentSnapshots) {
                                 String bNameRaw = doc.getString("Building");
+                                if (bNameRaw != null) {
+                                    String upperB = bNameRaw.toUpperCase();
+                                    if (upperB.contains("SCITECH") || upperB.contains("SCIENCE & TECH") || upperB.contains("STRC")) {
+                                        continue;
+                                    }
+                                }
                                 String roomCode = doc.getString("Room");
                                 Object availObj = doc.get("Available");
                                 boolean isAvailable = true;

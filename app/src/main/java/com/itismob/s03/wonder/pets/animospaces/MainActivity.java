@@ -430,6 +430,17 @@ public class MainActivity extends AppCompatActivity {
         EditText etTimeSlot = view.findViewById(R.id.et_time_slot);
         EditText etAttendees = view.findViewById(R.id.et_attendees);
         MaterialButton btnSubmit = view.findViewById(R.id.btn_submit_request);
+        ImageButton btnBack = view.findViewById(R.id.btn_form_back_x);
+
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> {
+                dialog.dismiss();
+                Building b = CampusRepository.getInstance().getBuildingById(room.getBuildingId());
+                if (b != null) {
+                    showRoomScheduleDialog(b, room.getFloorLevel(), room);
+                }
+            });
+        }
 
         // Date Picker with past-date blocking
         Calendar calendar = Calendar.getInstance();
@@ -596,17 +607,14 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
 
-                StringBuilder dateBuilder = new StringBuilder();
-                for (int i = 0; i < selected.size(); i++) {
-                    ScheduleSlot s = selected.get(i);
-                    if (i == 0) {
-                        dateBuilder.append(s.getDateFormatted());
-                    }
+                String chosenDate = slotAdapter.getSelectedDateString();
+                if (chosenDate == null || chosenDate.isEmpty()) {
+                    chosenDate = selected.get(0).getDateFormatted();
                 }
                 String combinedTime = combineSelectedSlotsTime(selected);
 
                 dialog.dismiss();
-                showReservationFormDialog(room, dateBuilder.toString(), combinedTime);
+                showReservationFormDialog(room, chosenDate, combinedTime);
             });
         } else {
             btnReserve.setVisibility(View.GONE);

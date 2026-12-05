@@ -19,15 +19,36 @@
         android:layout_marginBottom="16dp"
         android:background="#D1D5DB" />
 
-    <TextView
-        android:id="@+id/tv_form_title"
-        android:layout_width="wrap_content"
+    <!-- Top Header: Title & Back Icon -->
+    <RelativeLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="Reserve A0801 - Andrew Gonzalez Hall"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#005A36"
-        android:layout_marginBottom="4dp" />
+        android:layout_marginBottom="4dp">
+
+        <TextView
+            android:id="@+id/tv_form_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toStartOf="@id/btn_form_back_x"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            tools:text="Reserve A0801 - Andrew Gonzalez Hall"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#005A36" />
+
+        <ImageButton
+            android:id="@+id/btn_form_back_x"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#005A36"
+            android:contentDescription="Return"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true" />
+
+    </RelativeLayout>
 
     <TextView
         android:id="@+id/tv_form_role_badge"

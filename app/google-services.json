@@ -14,14 +14,6 @@
       },
       "oauth_client": [
         {
-          "client_id": "628835621833-jpr0bq18n6vtok0n838k4t020i71814a.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.itismob.s03.wonder.pets.animospaces",
-            "certificate_hash": "8b1456b577e5e381ec8137aefb346e4cb0975aeb"
-          }
-        },
-        {
           "client_id": "628835621833-7cb26eamf404dh0re2qi4r6qq8a7uk3t.apps.googleusercontent.com",
           "client_type": 3
         }
